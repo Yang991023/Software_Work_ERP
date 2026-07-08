@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>报表管理系统需求规格说明书</title>
+    <style>
+        body { font-family: "微软雅黑", "宋体", sans-serif; font-size: 14px; line-height: 1.8; color: #333; }
+        h1 { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #4A90D9; padding-bottom: 10px; }
+        h2 { font-size: 16px; font-weight: bold; color: #4A90D9; margin-top: 25px; margin-bottom: 12px; }
+        h3 { font-size: 14px; font-weight: bold; margin-top: 18px; margin-bottom: 10px; }
+        h4 { font-size: 13px; font-weight: bold; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        table, th, td { border: 1px solid #ccc; }
+        th, td { padding: 8px 12px; text-align: left; }
+        th { background-color: #f5f8fc; font-weight: bold; }
+        ul { margin: 10px 0; padding-left: 20px; }
+        li { margin: 6px 0; }
+        .code { font-family: "Courier New", monospace; background-color: #f5f5f5; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .section { margin: 20px 0; }
+        .page-break { page-break-after: always; }
+    </style>
+</head>
+<body>
+
+<h1>报表管理系统需求规格说明书</h1>
+
+<h2>1. 项目概述</h2>
+
+<h3>1.1 项目背景</h3>
+<p>报表管理系统是新一代ERP系统的重要组成部分，用于管理和维护各类业务报表，为企业提供统一的报表访问入口和管理能力。系统支持多来源报表的集成管理，包括dts、FineReport和系统内部报表，并提供外部系统自动导入能力。</p>
+
+<h3>1.2 系统目标</h3>
+<ul>
+    <li>提供统一的报表管理界面，支持报表的增删改查</li>
+    <li>支持多来源报表的集成（dts、FineReport、系统内部）</li>
+    <li>实现外部系统（来源）报表的自动导入功能</li>
+    <li>自动生成报表数据并同步到数据权限管理模块</li>
+    <li>提供灵活的报表筛选和搜索能力</li>
+</ul>
+
+<h2>2. 功能需求</h2>
+
+<h3>2.1 系统架构</h3>
+
+<h4>2.1.1 一级菜单</h4>
+<table>
+    <tr><th>序号</th><th>菜单名称</th><th>说明</th></tr>
+    <tr><td>1</td><td>工作台</td><td>系统工作台入口</td></tr>
+    <tr><td>2</td><td>采购到付款</td><td>采购业务相关功能</td></tr>
+    <tr><td>3</td><td>核算到报告</td><td>核算业务相关功能</td></tr>
+    <tr><td>4</td><td>项目到资产</td><td>项目资产相关功能</td></tr>
+    <tr><td>5</td><td>销售到收入</td><td>销售业务相关功能</td></tr>
+    <tr><td>6</td><td>基础数据管理</td><td>基础数据维护</td></tr>
+    <tr><td>7</td><td>开发中心</td><td>当前模块（默认选中）</td></tr>
+    <tr><td>8</td><td>系统管理</td><td>系统配置管理</td></tr>
+    <tr><td>9</td><td>安全管理</td><td>安全相关配置</td></tr>
+</table>
+
+<h4>2.1.2 二级菜单</h4>
+<table>
+    <tr><th>模块</th><th>子菜单</th><th>说明</th></tr>
+    <tr><td>权限管理</td><td>首页</td><td>系统首页</td></tr>
+    <tr><td>权限管理</td><td>用户管理</td><td>用户信息管理</td></tr>
+    <tr><td>权限管理</td><td>角色管理</td><td>角色权限配置</td></tr>
+    <tr><td>权限管理</td><td>菜单管理</td><td>系统菜单配置</td></tr>
+    <tr><td>权限管理</td><td>数据资源管理</td><td>数据资源配置</td></tr>
+    <tr><td>权限管理</td><td>API管理</td><td>API接口管理</td></tr>
+    <tr><td>权限管理</td><td>响应码管理</td><td>响应码配置</td></tr>
+    <tr><td>权限管理</td><td>报表管理</td><td>当前功能模块</td></tr>
+    <tr><td>权限管理</td><td>组织映射管理</td><td>组织映射配置</td></tr>
+    <tr><td>系统设置</td><td>参数设置</td><td>系统参数配置</td></tr>
+    <tr><td>系统设置</td><td>日志管理</td><td>系统日志查看</td></tr>
+</table>
+
+<h3>2.2 主界面功能</h3>
+
+<h4>2.2.1 顶部导航栏</h4>
+<ul>
+    <li><strong>Logo区域</strong>：显示系统名称「中国移动新一代ERP系统」</li>
+    <li><strong>一级菜单</strong>：工作台、采购到付款、核算到报告、项目到资产、销售到收入、基础数据管理、开发中心、系统管理、安全管理</li>
+    <li><strong>行政组织切换</strong>：下拉框选择行政组织（中国移动集团、北京分公司、上海分公司、广东分公司、浙江分公司）</li>
+    <li><strong>快捷按钮</strong>：新增按钮、报表按钮</li>
+    <li><strong>用户信息</strong>：显示当前登录用户头像和下拉菜单（个人中心、退出登录）</li>
+</ul>
+
+<h4>2.2.2 左侧菜单</h4>
+<ul>
+    <li>权限管理模块下的9个子菜单</li>
+    <li>系统设置模块下的2个子菜单（可展开/折叠）</li>
+    <li>当前选中菜单高亮显示，右侧显示蓝色边框</li>
+</ul>
+
+<h4>2.2.3 搜索筛选栏</h4>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>来源</td><td>下拉框</td><td>全部/dts/FineReport/系统内部</td></tr>
+    <tr><td>归属应用</td><td>下拉框</td><td>包含15个选项（见附录A）</td></tr>
+    <tr><td>报表名称</td><td>文本输入</td><td>模糊匹配查询</td></tr>
+</table>
+
+<h4>2.2.4 操作按钮</h4>
+<table>
+    <tr><th>按钮名称</th><th>功能说明</th></tr>
+    <tr><td>搜索</td><td>根据筛选条件查询报表</td></tr>
+    <tr><td>重置</td><td>清空所有筛选条件，恢复默认</td></tr>
+    <tr><td>新增</td><td>打开新增报表弹窗</td></tr>
+    <tr><td>同步导入</td><td>从外部系统自动导入报表数据（新增功能）</td></tr>
+</table>
+
+<h4>2.2.5 报表管理列表</h4>
+<table>
+    <tr><th>列名</th><th>说明</th></tr>
+    <tr><td>报表名称</td><td>报表的名称标识</td></tr>
+    <tr><td>报表来源</td><td>报表所属来源（dts/FineReport/系统内部）</td></tr>
+    <tr><td>归属应用</td><td>报表所属应用名称</td></tr>
+    <tr><td>创建时间</td><td>报表创建时间</td></tr>
+    <tr><td>创建人</td><td>报表创建人</td></tr>
+    <tr><td>操作</td><td>打开、详情、编辑按钮</td></tr>
+</table>
+
+<h4>2.2.6 分页功能</h4>
+<ul>
+    <li>显示总记录数</li>
+    <li>支持上一页、下一页导航</li>
+    <li>支持页码跳转</li>
+    <li>支持每页显示条数选择（10条/页、20条/页、50条/页）</li>
+</ul>
+
+<h3>2.3 报表详情弹窗</h3>
+<table>
+    <tr><th>字段</th><th>说明</th></tr>
+    <tr><td>报表名称</td><td>报表名称</td></tr>
+    <tr><td>报表来源</td><td>报表来源</td></tr>
+    <tr><td>归属应用</td><td>归属应用</td></tr>
+    <tr><td>URL</td><td>报表访问地址</td></tr>
+    <tr><td>描述</td><td>报表详细描述</td></tr>
+    <tr><td>创建时间</td><td>创建时间</td></tr>
+    <tr><td>创建人</td><td>创建人</td></tr>
+</table>
+
+<h3>2.4 新增/编辑报表弹窗</h3>
+
+<h4>2.4.1 表单字段</h4>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>报表名称</td><td>文本输入</td><td>必填，报表的名称标识</td></tr>
+    <tr><td>报表来源</td><td>下拉框</td><td>必填，dts/FineReport/系统内部</td></tr>
+    <tr><td>归属应用</td><td>下拉框</td><td>必填，15个选项（见附录A）</td></tr>
+    <tr><td>URL</td><td>文本输入</td><td>必填，报表访问地址</td></tr>
+    <tr><td>描述</td><td>多行文本</td><td>选填，报表详细描述</td></tr>
+</table>
+
+<h4>2.4.2 按钮功能</h4>
+<table>
+    <tr><th>按钮名称</th><th>功能说明</th></tr>
+    <tr><td>取消</td><td>关闭弹窗，不保存</td></tr>
+    <tr><td>保存</td><td>验证表单并保存数据</td></tr>
+</table>
+
+<h3>2.5 外部系统自动导入功能（新增）</h3>
+
+<h4>2.5.1 功能概述</h4>
+<p>支持从外部系统（如dts、FineReport等）自动导入报表元数据，自动生成报表管理数据，并同步到数据权限管理模块。</p>
+
+<h4>2.5.2 导入流程</h4>
+<ol>
+    <li>用户点击「同步导入」按钮</li>
+    <li>系统调用外部系统API获取报表元数据</li>
+    <li>系统自动生成一条报表管理数据</li>
+    <li>系统自动同步到数据权限管理模块，根据类别增加一条数据权限记录</li>
+    <li>返回导入结果提示</li>
+</ol>
+
+<h4>2.5.3 导入数据源配置</h4>
+<table>
+    <tr><th>数据源类型</th><th>说明</th><th>API接口</th></tr>
+    <tr><td>dts</td><td>数据传输服务报表</td><td>外部API接口地址</td></tr>
+    <tr><td>FineReport</td><td>帆软报表系统</td><td>外部API接口地址</td></tr>
+    <tr><td>其他外部系统</td><td>可扩展的外部数据源</td><td>外部API接口地址</td></tr>
+</table>
+
+<h4>2.5.4 数据权限同步规则</h4>
+<table>
+    <tr><th>报表类别</th><th>权限类型</th><th>同步策略</th></tr>
+    <tr><td>系统管理类</td><td>系统管理权限</td><td>自动创建数据权限记录</td></tr>
+    <tr><td>业务报表类</td><td>业务数据权限</td><td>自动创建数据权限记录</td></tr>
+    <tr><td>运维监控类</td><td>运维权限</td><td>自动创建数据权限记录</td></tr>
+</table>
+
+<h4>2.5.5 导入结果提示</h4>
+<ul>
+    <li>导入成功：显示导入数量、成功数量、失败数量</li>
+    <li>导入失败：显示失败原因和错误详情</li>
+    <li>部分成功：显示成功和失败的明细</li>
+</ul>
+
+<h2>3. 业务规则</h2>
+
+<h3>3.1 报表来源规则</h3>
+<table>
+    <tr><th>来源类型</th><th>说明</th><th>数据来源</th></tr>
+    <tr><td>dts</td><td>数据传输服务生成的报表</td><td>数据传输服务系统</td></tr>
+    <tr><td>FineReport</td><td>帆软报表系统生成的报表</td><td>FineReport报表平台</td></tr>
+    <tr><td>系统内部</td><td>ERP系统内部生成的报表</td><td>系统内部模块</td></tr>
+</table>
+
+<h3>3.2 报表状态规则</h3>
+<table>
+    <tr><th>状态</th><th>说明</th></tr>
+    <tr><td>正常</td><td>报表可正常访问和使用</td></tr>
+    <tr><td>告警</td><td>报表存在异常，但仍可访问</td></tr>
+    <tr><td>错误</td><td>报表无法正常访问</td></tr>
+</table>
+
+<h3>3.3 报表执行频率规则</h3>
+<table>
+    <tr><th>频率类型</th><th>说明</th></tr>
+    <tr><td>实时</td><td>数据实时更新</td></tr>
+    <tr><td>每小时</td><td>每小时更新一次</td></tr>
+    <tr><td>每日</td><td>每天更新一次</td></tr>
+    <tr><td>每周</td><td>每周更新一次</td></tr>
+    <tr><td>每月</td><td>每月更新一次</td></tr>
+    <tr><td>按需</td><td>根据需求手动触发</td></tr>
+</table>
+
+<h3>3.4 外部导入业务规则</h3>
+<ul>
+    <li>自动导入时，报表名称重复则跳过或更新（可配置）</li>
+    <li>导入成功后自动同步到数据权限管理模块</li>
+    <li>数据权限记录根据归属应用自动分类</li>
+    <li>导入失败的报表记录到日志，支持重试</li>
+</ul>
+
+<h2>4. 界面设计规范</h2>
+
+<h3>4.1 风格要求</h3>
+<ul>
+    <li>清新风格设计，符合ERP系统整体风格</li>
+    <li>主色调：蓝色(#1890ff)</li>
+    <li>辅助色：绿色(#52C41A)、橙色(#FAAD14)、红色(#FF4D4F)</li>
+    <li>背景色：浅灰(#f5f7fa)</li>
+    <li>卡片色：白色(#FFFFFF)</li>
+</ul>
+
+<h3>4.2 交互要求</h3>
+<ul>
+    <li>弹窗内容不超出边界，支持响应式布局</li>
+    <li>按钮悬停有状态变化效果</li>
+    <li>表格行悬停高亮显示</li>
+    <li>平滑的动画过渡效果</li>
+    <li>表单验证实时反馈</li>
+</ul>
+
+<h2>5. 数据结构</h2>
+
+<h3>5.1 报表数据结构</h3>
+<div class="code">
+{
+  "id": 1,
+  "name": "采购订单执行情况报表",
+  "source": "系统内部",
+  "app": "采购订单中心服务",
+  "url": "#",
+  "creator": "陈业",
+  "createTime": "2026-01-25 10:30:00",
+  "details": {
+    "description": "采购订单执行情况统计报表",
+    "updateTime": "2026-01-25 11:00:00",
+    "status": "正常",
+    "frequency": "每日",
+    "format": "Excel"
+  }
+}
+</div>
+
+<h3>5.2 字段说明</h3>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>id</td><td>Number</td><td>唯一标识</td></tr>
+    <tr><td>name</td><td>String</td><td>报表名称</td></tr>
+    <tr><td>source</td><td>String</td><td>报表来源（dts/FineReport/系统内部）</td></tr>
+    <tr><td>app</td><td>String</td><td>归属应用</td></tr>
+    <tr><td>url</td><td>String</td><td>报表访问地址</td></tr>
+    <tr><td>creator</td><td>String</td><td>创建人</td></tr>
+    <tr><td>createTime</td><td>String</td><td>创建时间</td></tr>
+    <tr><td>details</td><td>Object</td><td>详情信息</td></tr>
+</table>
+
+<h3>5.3 详情信息结构</h3>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>description</td><td>String</td><td>报表描述</td></tr>
+    <tr><td>updateTime</td><td>String</td><td>更新时间</td></tr>
+    <tr><td>status</td><td>String</td><td>状态（正常/告警/错误）</td></tr>
+    <tr><td>frequency</td><td>String</td><td>执行频率</td></tr>
+    <tr><td>format</td><td>String</td><td>输出格式（Excel/PDF）</td></tr>
+</table>
+
+<h2>6. 附录A：归属应用选项</h2>
+<table>
+    <tr><th>序号</th><th>应用名称</th><th>说明</th></tr>
+    <tr><td>1</td><td>系统管理（含工作台）</td><td>系统管理相关</td></tr>
+    <tr><td>2</td><td>基础数据服务</td><td>基础数据维护</td></tr>
+    <tr><td>3</td><td>开发中心</td><td>开发相关功能</td></tr>
+    <tr><td>4</td><td>应付款算中心服务</td><td>应付核算业务</td></tr>
+    <tr><td>5</td><td>采购订单中心服务</td><td>采购订单业务</td></tr>
+    <tr><td>6</td><td>成本核算中心服务</td><td>成本核算业务</td></tr>
+    <tr><td>7</td><td>子分类账中心服务</td><td>子分类账管理</td></tr>
+    <tr><td>8</td><td>总账中心服务</td><td>总账管理</td></tr>
+    <tr><td>9</td><td>工程</td><td>工程项目管理</td></tr>
+    <tr><td>10</td><td>资产</td><td>资产管理</td></tr>
+    <tr><td>11</td><td>收入</td><td>收入管理</td></tr>
+    <tr><td>12</td><td>结算</td><td>结算管理</td></tr>
+    <tr><td>13</td><td>应收</td><td>应收管理</td></tr>
+    <tr><td>14</td><td>指挥调度</td><td>指挥调度功能</td></tr>
+    <tr><td>15</td><td>运维运营</td><td>运维运营管理</td></tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事务配置管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4A90D9;
+            --primary-light: #6BA3E0;
+            --primary-dark: #3A7BC8;
+            --success: #52C41A;
+            --warning: #FAAD14;
+            --danger: #FF4D4F;
+            --bg-page: #F0F2F5;
+            --bg-card: #FFFFFF;
+            --bg-sidebar: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border-color: #E5E7EB;
+            --border-light: #F3F4F6;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.05);
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-page);
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .top-nav-inner {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            padding: 0 24px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .top-menu {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex: 1;
+            margin-left: 40px;
+        }
+
+        .top-menu-item {
+            padding: 16px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .top-menu-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .top-menu-item.active {
+            color: white;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .top-menu-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-greeting {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(74, 144, 217, 0.05);
+        }
+
+        .sidebar-header-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            padding-left: 12px;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 8px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-group {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-group-title {
+            padding: 8px 16px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .sidebar-item.active {
+            background: rgba(74, 144, 217, 0.08);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-item-icon {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-item.active .sidebar-item-icon {
+            color: var(--primary);
+        }
+
+        .sidebar-item-arrow {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .sidebar-item:hover .sidebar-item-arrow,
+        .sidebar-item.active .sidebar-item-arrow {
+            color: var(--primary);
+        }
+
+        .sidebar-item-arrow.expanded {
+            transform: rotate(90deg);
+        }
+
+        .expandable-menu {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .expandable-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px 9px 44px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+
+        .expandable-item:hover {
+            background: var(--border-light);
+        }
+
+        .expandable-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .expandable-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .expandable-item:hover::before,
+        .expandable-item.active::before {
+            background: var(--primary);
+        }
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 16px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .filter-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .filter-header i {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 0 0 200px;
+            min-width: 200px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #3DAD1A 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .table-card {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .table-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: var(--bg-page);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .data-table th:nth-child(1),
+        .data-table td:nth-child(1) {
+            width: 150px;
+        }
+
+        .data-table th:nth-child(2),
+        .data-table td:nth-child(2) {
+            width: 120px;
+        }
+
+        .data-table th:nth-child(3),
+        .data-table td:nth-child(3) {
+            width: 120px;
+        }
+
+        .data-table th:nth-child(4),
+        .data-table td:nth-child(4) {
+            width: 220px;
+        }
+
+        .data-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .data-table tbody tr:hover td {
+            background: var(--bg-page);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-page);
+        }
+
+        .action-btn-view {
+            color: var(--primary);
+        }
+
+        .action-btn-view:hover {
+            border-color: var(--primary);
+            background: rgba(74, 144, 217, 0.08);
+        }
+
+        .action-btn-edit {
+            color: var(--warning);
+        }
+
+        .action-btn-edit:hover {
+            border-color: var(--warning);
+            background: rgba(250, 173, 20, 0.08);
+        }
+
+        .action-btn-delete {
+            color: var(--danger);
+        }
+
+        .action-btn-delete:hover {
+            border-color: var(--danger);
+            background: rgba(255, 77, 79, 0.08);
+        }
+
+        .pagination-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(156, 163, 175, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            color: var(--text-muted);
+            font-size: 24px;
+        }
+
+        .empty-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .empty-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-title i {
+            color: var(--primary);
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 16px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-page);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .config-items-section {
+            margin-top: 16px;
+        }
+
+        .config-items-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .config-items-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .config-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .config-item {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            transition: var(--transition);
+        }
+
+        .config-item:hover {
+            border-color: var(--primary);
+        }
+
+        .config-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .config-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .config-number {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .config-item-actions {
+            display: flex;
+            gap: 3px;
+        }
+
+        .config-item-action {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: var(--transition);
+        }
+
+        .config-item-action:hover {
+            background: var(--bg-card);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .config-item-action.remove:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .config-item-fields {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-switch.active::after {
+            left: 22px;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+
+        .confirm-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 1001;
+        }
+
+        .confirm-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirm-modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 360px;
+            overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: var(--transition);
+        }
+
+        .confirm-modal-overlay.active .confirm-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .confirm-modal-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .confirm-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 77, 79, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            color: var(--danger);
+            font-size: 20px;
+        }
+
+        .confirm-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .confirm-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .confirm-modal-footer {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .confirm-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .confirm-btn.cancel {
+            color: var(--text-secondary);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .confirm-btn.cancel:hover {
+            background: var(--border-light);
+        }
+
+        .confirm-btn.confirm {
+            color: var(--danger);
+        }
+
+        .confirm-btn.confirm:hover {
+            background: rgba(255, 77, 79, 0.08);
+        }
+
+        .detail-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .detail-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .detail-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .detail-modal-overlay.active .detail-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .detail-content {
+            padding: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .detail-label {
+            width: 100px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .detail-config-list {
+            margin-top: 8px;
+            padding-left: 16px;
+        }
+
+        .detail-config-item {
+            padding: 8px 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .msg-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--primary);
+        }
+
+        .timeout-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            background: rgba(82, 196, 26, 0.08);
+            border: 1px solid rgba(82, 196, 26, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--success);
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-menu {
+                display: none;
+            }
+
+            .filter-form {
+                flex-direction: column;
+            }
+
+            .form-group {
+                min-width: 100%;
+            }
+
+            .filter-actions {
+                width: 100%;
+            }
+
+            .filter-actions .btn {
+                flex: 1;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .config-item-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav class="top-nav">
+            <div class="top-nav-inner">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <span class="logo-text">事务配置管理</span>
+                </div>
+                <div class="top-menu">
+                    <button class="top-menu-item" onclick="navigateTo('sequence')">序列配置</button>
+                    <button class="top-menu-item active" onclick="navigateTo('transaction')">事务配置</button>
+                </div>
+                <div class="user-section">
+                    <div class="user-greeting">下午好，管理员</div>
+                    <div class="user-avatar">管</div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-header-title">系统管理</div>
+                </div>
+                <div class="sidebar-menu">
+                    <div class="sidebar-item" onclick="navigateTo('sequence')">
+                        <i class="sidebar-item-icon fas fa-sitemap"></i>
+                        <span>序列配置管理</span>
+                    </div>
+                    <div class="sidebar-item active" onclick="navigateTo('transaction')">
+                        <i class="sidebar-item-icon fas fa-exchange-alt"></i>
+                        <span>事务配置管理</span>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <div class="page-header">
+                    <h1 class="page-title">事务配置管理</h1>
+                    <p class="page-subtitle">管理消息队列消费者的事务配置信息</p>
+                </div>
+
+                <section class="filter-card">
+                    <div class="filter-header">
+                        <i class="fas fa-search"></i>
+                        筛选条件
+                    </div>
+                    <div class="filter-form">
+                        <div class="form-group">
+                            <label class="form-label">消息类型</label>
+                            <select class="form-select" id="filterMsgType">
+                                <option value="">全部</option>
+                                <option value="ORDER_CREATE">订单创建</option>
+                                <option value="ORDER_UPDATE">订单更新</option>
+                                <option value="PAYMENT_NOTIFY">支付通知</option>
+                                <option value="INVENTORY_CHANGE">库存变更</option>
+                                <option value="INVOICE_GENERATE">发票生成</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">消费者名称</label>
+                            <select class="form-select" id="filterConsumerName">
+                                <option value="">全部</option>
+                                <option value="FDM">FDM</option>
+                                <option value="APP">APP</option>
+                                <option value="APC">APC</option>
+                                <option value="POC">POC</option>
+                                <option value="CAC">CAC</option>
+                                <option value="SAC">SAC</option>
+                                <option value="GLC">GLC</option>
+                                <option value="PAC">PAC</option>
+                                <option value="AAC">AAC</option>
+                                <option value="RAC">RAC</option>
+                                <option value="SBC">SBC</option>
+                                <option value="ARC">ARC</option>
+                                <option value="SCH">SCH</option>
+                                <option value="OPS">OPS</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" onclick="handleSearch()">
+                                <i class="fas fa-search"></i>
+                                查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="handleReset()">
+                                <i class="fas fa-redo"></i>
+                                重置
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="table-card">
+                    <div class="table-header">
+                        <span class="table-title">事务配置列表</span>
+                        <button class="btn btn-success" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i>
+                            新增配置
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>消息类型</th>
+                                    <th>消费者名称</th>
+                                    <th>超时时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <div class="empty-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="empty-title">暂无事务配置数据</div>
+                        <div class="empty-text">点击右上角按钮添加新的事务配置</div>
+                    </div>
+
+                    <div id="paginationWrapper" class="pagination-wrapper">
+                        <div class="pagination-info">共 <span id="totalCount">0</span> 条记录</div>
+                        <div class="pagination-buttons">
+                            <button class="page-btn" id="prevPage" disabled onclick="prevPage()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active" id="page1" onclick="goToPage(1)">1</button>
+                            <button class="page-btn" id="page2" onclick="goToPage(2)">2</button>
+                            <button class="page-btn" id="nextPage" disabled onclick="nextPage()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modalTitle">
+                        <i class="fas fa-plus-circle"></i>
+                        新增事务配置
+                    </h3>
+                    <button class="modal-close" onclick="closeModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">消息类型 <span style="color: #FF4D4F;">*</span></label>
+                            <select class="form-select" id="formMsgType">
+                                <option value="" disabled>请选择消息类型</option>
+                                <option value="ORDER_CREATE">订单创建</option>
+                                <option value="ORDER_UPDATE">订单更新</option>
+                                <option value="PAYMENT_NOTIFY">支付通知</option>
+                                <option value="INVENTORY_CHANGE">库存变更</option>
+                                <option value="INVOICE_GENERATE">发票生成</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">消费者名称 <span style="color: #FF4D4F;">*</span></label>
+                            <select class="form-select" id="formConsumerName">
+                                <option value="" disabled>请选择消费者名称</option>
+                                <option value="FDM">FDM</option>
+                                <option value="APP">APP</option>
+                                <option value="APC">APC</option>
+                                <option value="POC">POC</option>
+                                <option value="CAC">CAC</option>
+                                <option value="SAC">SAC</option>
+                                <option value="GLC">GLC</option>
+                                <option value="PAC">PAC</option>
+                                <option value="AAC">AAC</option>
+                                <option value="RAC">RAC</option>
+                                <option value="SBC">SBC</option>
+                                <option value="ARC">ARC</option>
+                                <option value="SCH">SCH</option>
+                                <option value="OPS">OPS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">超时时间（秒） <span style="color: #FF4D4F;">*</span></label>
+                            <input
+                                type="number"
+                                class="form-input"
+                                id="formTimeout"
+                                placeholder="请输入超时时间"
+                                min="1"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveTransaction()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="detailModalOverlay" class="detail-modal-overlay" onclick="closeDetailModal()">
+            <div class="detail-modal" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3 class="modal-title">
+                        <i class="fas fa-eye"></i>
+                        事务配置详情
+                    </h3>
+                    <button class="modal-close" onclick="closeDetailModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="detail-content" id="detailContent">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="closeDetailModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="confirmModalOverlay" class="confirm-modal-overlay">
+            <div class="confirm-modal">
+                <div class="confirm-modal-body">
+                    <div class="confirm-icon">
+                        <i class="fas fa-trash"></i>
+                    </div>
+                    <div class="confirm-title">确认删除</div>
+                    <div class="confirm-text" id="confirmText">确定要删除这条记录吗？</div>
+                </div>
+                <div class="confirm-modal-footer">
+                    <button class="confirm-btn cancel" onclick="cancelDelete()">取消</button>
+                    <button class="confirm-btn confirm" onclick="confirmDelete()">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const transactionData = [
+            {
+                id: 1,
+                msgType: 'ORDER_CREATE',
+                msgTypeName: '订单创建',
+                consumerName: 'FDM',
+                timeout: 300,
+                createTime: '2026-01-25 10:30:00',
+                creator: '管理员'
+            },
+            {
+                id: 2,
+                msgType: 'PAYMENT_NOTIFY',
+                msgTypeName: '支付通知',
+                consumerName: 'APP',
+                timeout: 180,
+                createTime: '2026-01-24 14:20:00',
+                creator: '管理员'
+            },
+            {
+                id: 3,
+                msgType: 'INVENTORY_CHANGE',
+                msgTypeName: '库存变更',
+                consumerName: 'APC',
+                timeout: 240,
+                createTime: '2026-01-25 09:15:00',
+                creator: '管理员'
+            },
+            {
+                id: 4,
+                msgType: 'ORDER_UPDATE',
+                msgTypeName: '订单更新',
+                consumerName: 'POC',
+                timeout: 120,
+                createTime: '2026-01-23 16:45:00',
+                creator: '管理员'
+            },
+            {
+                id: 5,
+                msgType: 'INVOICE_GENERATE',
+                msgTypeName: '发票生成',
+                consumerName: 'CAC',
+                timeout: 480,
+                createTime: '2026-01-22 11:30:00',
+                creator: '管理员'
+            }
+        ];
+
+        const msgTypeMap = {
+            'ORDER_CREATE': '订单创建',
+            'PAYMENT_NOTIFY': '支付通知',
+            'INVENTORY_CHANGE': '库存变更',
+            'ORDER_UPDATE': '订单更新',
+            'INVOICE_GENERATE': '发票生成'
+        };
+
+        let currentPage = 1;
+        const pageSize = 10;
+        let editingItem = null;
+        let deletingItem = null;
+
+        function initTable() {
+            const tableBody = document.getElementById('transactionTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const paginationWrapper = document.getElementById('paginationWrapper');
+            const totalCount = document.getElementById('totalCount');
+            const prevPageBtn = document.getElementById('prevPage');
+            const nextPageBtn = document.getElementById('nextPage');
+
+            totalCount.textContent = transactionData.length;
+
+            if (transactionData.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'flex';
+                paginationWrapper.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            paginationWrapper.style.display = 'flex';
+
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            const pageData = transactionData.slice(startIndex, endIndex);
+
+            tableBody.innerHTML = pageData.map(item => `
+                <tr>
+                    <td><span class="msg-type-badge">${item.msgTypeName}</span></td>
+                    <td>${item.consumerName}</td>
+                    <td><span class="timeout-badge">${item.timeout}s</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn action-btn-view" onclick="handleView(${item.id})">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="action-btn action-btn-edit" onclick="handleEdit(${item.id})">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="action-btn action-btn-delete" onclick="showDeleteConfirm(${item.id})">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = endIndex >= transactionData.length;
+        }
+
+        function handleSearch() {
+            const msgType = document.getElementById('filterMsgType').value;
+            const consumerName = document.getElementById('filterConsumerName').value;
+
+            let filtered = transactionData;
+
+            if (msgType) {
+                filtered = filtered.filter(item => item.msgType === msgType);
+            }
+
+            if (consumerName) {
+                filtered = filtered.filter(item => 
+                    item.consumerName.toLowerCase().includes(consumerName.toLowerCase())
+                );
+            }
+
+            document.getElementById('totalCount').textContent = filtered.length;
+            const tableBody = document.getElementById('transactionTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td><span class="msg-type-badge">${item.msgTypeName}</span></td>
+                    <td>${item.consumerName}</td>
+                    <td><span class="timeout-badge">${item.timeout}s</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn action-btn-view" onclick="handleView(${item.id})">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="action-btn action-btn-edit" onclick="handleEdit(${item.id})">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="action-btn action-btn-delete" onclick="showDeleteConfirm(${item.id})">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleReset() {
+            document.getElementById('filterMsgType').value = '';
+            document.getElementById('filterConsumerName').value = '';
+            currentPage = 1;
+            initTable();
+        }
+
+        function openAddModal() {
+            editingItem = null;
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> 新增事务配置';
+            document.getElementById('formMsgType').value = '';
+            document.getElementById('formConsumerName').value = '';
+            document.getElementById('formTimeout').value = '';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function handleView(id) {
+            const item = transactionData.find(t => t.id === id);
+            if (!item) return;
+
+            document.getElementById('detailContent').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">消息类型</div>
+                    <div class="detail-value"><span class="msg-type-badge">${item.msgTypeName}</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">消费者名称</div>
+                    <div class="detail-value">${item.consumerName}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">超时时间</div>
+                    <div class="detail-value"><span class="timeout-badge">${item.timeout}秒</span></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">创建时间</div>
+                    <div class="detail-value">${item.createTime}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">创建人</div>
+                    <div class="detail-value">${item.creator}</div>
+                </div>
+            `;
+            document.getElementById('detailModalOverlay').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModalOverlay').classList.remove('active');
+        }
+
+        function handleEdit(id) {
+            const item = transactionData.find(t => t.id === id);
+            if (!item) return;
+
+            editingItem = item;
+
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> 编辑事务配置';
+            document.getElementById('formMsgType').value = item.msgType;
+            document.getElementById('formConsumerName').value = item.consumerName;
+            document.getElementById('formTimeout').value = item.timeout;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function saveTransaction() {
+            const msgType = document.getElementById('formMsgType').value;
+            const consumerName = document.getElementById('formConsumerName').value;
+            const timeout = document.getElementById('formTimeout').value;
+
+            if (!msgType) {
+                alert('请选择消息类型');
+                return;
+            }
+            if (!consumerName) {
+                alert('请选择消费者名称');
+                return;
+            }
+            if (!timeout || parseInt(timeout) <= 0) {
+                alert('请输入有效的超时时间');
+                return;
+            }
+
+            if (editingItem) {
+                editingItem.msgType = msgType;
+                editingItem.msgTypeName = msgTypeMap[msgType] || msgType;
+                editingItem.consumerName = consumerName;
+                editingItem.timeout = parseInt(timeout);
+            } else {
+                const newItem = {
+                    id: transactionData.length + 1,
+                    msgType: msgType,
+                    msgTypeName: msgTypeMap[msgType] || msgType,
+                    consumerName: consumerName,
+                    timeout: parseInt(timeout),
+                    createTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                    creator: '管理员'
+                };
+                transactionData.push(newItem);
+            }
+
+            closeModal();
+            initTable();
+            alert('保存成功！');
+        }
+
+        function showDeleteConfirm(id) {
+            deletingItem = id;
+            const item = transactionData.find(t => t.id === id);
+            document.getElementById('confirmText').textContent = 
+                `确定要删除「${item?.consumerName}」的事务配置吗？`;
+            document.getElementById('confirmModalOverlay').classList.add('active');
+        }
+
+        function cancelDelete() {
+            document.getElementById('confirmModalOverlay').classList.remove('active');
+            deletingItem = null;
+        }
+
+        function confirmDelete() {
+            const index = transactionData.findIndex(t => t.id === deletingItem);
+            if (index > -1) {
+                transactionData.splice(index, 1);
+                initTable();
+            }
+            cancelDelete();
+            alert('删除成功！');
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                initTable();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(transactionData.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                initTable();
+            }
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            initTable();
+        }
+
+        function navigateTo(page) {
+            if (page === 'sequence') {
+                window.location.href = 'sequence-config-manager.html';
+            } else if (page === 'transaction') {
+                window.location.href = 'transaction-config-manager.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTable();
+        });
+    </script>
+</body>
+</html>

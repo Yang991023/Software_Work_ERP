@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事务配置管理系统需求规格说明书</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a5490;
+            font-size: 28px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1a5490;
+        }
+        h2 {
+            color: #1a5490;
+            font-size: 22px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #1a5490;
+        }
+        h3 {
+            color: #333;
+            font-size: 18px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        p {
+            margin-bottom: 10px;
+            text-indent: 2em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f0f7ff;
+            font-weight: bold;
+            color: #1a5490;
+        }
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .note {
+            background-color: #fffde7;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        .highlight {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>事务配置管理系统需求规格说明书</h1>
+
+        <div class="section">
+            <h2>1. 项目概述</h2>
+            <p>事务配置管理系统是基础底座中系统管理模块的重要组成部分，主要用于管理消息队列消费者的事务配置信息。本系统提供对事务配置的增删改查功能，支持通过消息类型和消费者名称进行筛选查询，方便系统管理员和开发人员对事务配置进行维护和管理。</p>
+            <h3>1.1 项目背景</h3>
+            <p>随着业务系统的不断发展，消息队列在系统间通信和异步处理中发挥着越来越重要的作用。为了确保消息消费的可靠性和稳定性，需要对不同消息类型的消费者配置进行统一管理，包括超时时间等关键参数的配置。</p>
+            <h3>1.2 系统目标</h3>
+            <p>通过事务配置管理系统，实现对事务配置的集中化、规范化管理，提高配置维护效率，降低配置错误风险，为业务系统的稳定运行提供保障。</p>
+        </div>
+
+        <div class="section">
+            <h2>2. 功能需求</h2>
+            <h3>2.1 系统架构</h3>
+            <p>事务配置管理作为系统管理模块下的子功能，与序列配置管理并列，共同构成基础底座的系统管理能力。</p>
+            <h4>2.1.1 一级菜单</h4>
+            <ul>
+                <li>系统设置</li>
+            </ul>
+            <h4>2.1.2 二级菜单</h4>
+            <ul>
+                <li>序列配置管理</li>
+                <li>事务配置管理</li>
+            </ul>
+
+            <h3>2.2 主界面功能</h3>
+            <h4>2.2.1 顶部导航栏</h4>
+            <ul>
+                <li>左侧：显示Logo和系统名称"事务配置管理"</li>
+                <li>中间：显示一级菜单"系统设置"</li>
+                <li>右侧：显示当前登录用户信息（用户头像、用户名称）</li>
+            </ul>
+
+            <h4>2.2.2 侧边导航栏</h4>
+            <ul>
+                <li>显示系统设置下的二级菜单列表</li>
+                <li>当前选中"事务配置管理"菜单高亮显示</li>
+                <li>点击菜单可跳转到相应的功能页面</li>
+            </ul>
+
+            <h4>2.2.3 页面标题区</h4>
+            <ul>
+                <li>主标题：事务配置管理</li>
+                <li>副标题：管理消息队列消费者的事务配置信息</li>
+            </ul>
+
+            <h4>2.2.4 筛选栏</h4>
+            <table>
+                <tr>
+                    <th>字段名称</th>
+                    <th>字段类型</th>
+                    <th>说明</th>
+                    <th>是否必填</th>
+                </tr>
+                <tr>
+                    <td>消息类型</td>
+                    <td>下拉框</td>
+                    <td>用于按消息类型筛选，可选值：全部、订单创建、订单更新、支付通知、库存变更、发票生成</td>
+                    <td>否</td>
+                </tr>
+                <tr>
+                    <td>消费者名称</td>
+                    <td>下拉框</td>
+                    <td>用于按消费者名称筛选，可选值：全部、FDM、APP、APC、POC、CAC、SAC、GLC、PAC、AAC、RAC、SBC、ARC、SCH、OPS</td>
+                    <td>否</td>
+                </tr>
+                <tr>
+                    <td>查询按钮</td>
+                    <td>按钮</td>
+                    <td>点击后根据筛选条件查询事务配置列表</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>重置按钮</td>
+                    <td>按钮</td>
+                    <td>点击后清空筛选条件，恢复默认查询</td>
+                    <td>-</td>
+                </tr>
+            </table>
+
+            <h4>2.2.5 事务配置列表</h4>
+            <table>
+                <tr>
+                    <th>列名</th>
+                    <th>说明</th>
+                    <th>宽度</th>
+                </tr>
+                <tr>
+                    <td>消息类型</td>
+                    <td>显示消息类型名称，带标签样式</td>
+                    <td>150px</td>
+                </tr>
+                <tr>
+                    <td>消费者名称</td>
+                    <td>显示消费者名称（FDM、APP、APC等）</td>
+                    <td>120px</td>
+                </tr>
+                <tr>
+                    <td>超时时间</td>
+                    <td>显示超时时间（秒），带标签样式</td>
+                    <td>120px</td>
+                </tr>
+                <tr>
+                    <td>操作</td>
+                    <td>包含查看、编辑、删除三个操作按钮</td>
+                    <td>220px</td>
+                </tr>
+            </table>
+
+            <h4>2.2.6 分页功能</h4>
+            <ul>
+                <li>显示总记录数</li>
+                <li>支持上一页、下一页翻页</li>
+                <li>支持页码跳转</li>
+                <li>第一页时"上一页"按钮禁用，最后一页时"下一页"按钮禁用</li>
+            </ul>
+
+            <h4>2.2.7 空状态</h4>
+            <p>当没有配置数据时，显示空状态提示，包含空状态图标、标题"暂无事务配置数据"、说明文字"点击右上角按钮添加新的事务配置"。</p>
+
+            <h3>2.3 新增事务配置</h3>
+            <h4>2.3.1 触发方式</h4>
+            <p>点击主界面右上角的"新增配置"按钮，弹出新增事务配置弹窗。</p>
+
+            <h4>2.3.2 弹窗内容</h4>
+            <table>
+                <tr>
+                    <th>字段名称</th>
+                    <th>字段类型</th>
+                    <th>说明</th>
+                    <th>是否必填</th>
+                </tr>
+                <tr>
+                    <td>消息类型</td>
+                    <td>下拉框</td>
+                    <td>可选值：订单创建、订单更新、支付通知、库存变更、发票生成</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>消费者名称</td>
+                    <td>下拉框</td>
+                    <td>可选值：FDM、APP、APC、POC、CAC、SAC、GLC、PAC、AAC、RAC、SBC、ARC、SCH、OPS</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>超时时间（秒）</td>
+                    <td>数字输入框</td>
+                    <td>输入正整数，表示事务超时时间</td>
+                    <td>是</td>
+                </tr>
+            </table>
+
+            <h4>2.3.3 弹窗按钮</h4>
+            <ul>
+                <li>取消按钮：关闭弹窗，不保存数据</li>
+                <li>保存按钮：验证数据后保存，保存成功后关闭弹窗并刷新列表</li>
+            </ul>
+
+            <h4>2.3.4 保存规则</h4>
+            <ul>
+                <li>必填项未填写时，给出提示，不允许保存</li>
+                <li>超时时间必须大于0</li>
+                <li>保存成功后，自动生成创建时间和创建人</li>
+            </ul>
+
+            <h3>2.4 编辑事务配置</h3>
+            <h4>2.4.1 触发方式</h4>
+            <p>点击事务配置列表中某条记录的"编辑"按钮，弹出编辑事务配置弹窗。</p>
+
+            <h4>2.4.2 弹窗内容</h4>
+            <p>与新增事务配置弹窗内容相同，但会自动填充当前记录的数据。</p>
+
+            <h4>2.4.3 编辑规则</h4>
+            <ul>
+                <li>所有字段均可修改</li>
+                <li>修改后保存时，自动更新创建时间（可选）或保留原创建时间</li>
+                <li>创建人信息不可修改</li>
+            </ul>
+
+            <h3>2.5 删除事务配置</h3>
+            <h4>2.5.1 触发方式</h4>
+            <p>点击事务配置列表中某条记录的"删除"按钮。</p>
+
+            <h4>2.5.2 确认弹窗</h4>
+            <ul>
+                <li>显示确认删除图标</li>
+                <li>显示提示文字："确定要删除这条记录吗？"</li>
+                <li>显示具体的消费者名称信息</li>
+                <li>取消按钮：关闭确认弹窗，不执行删除</li>
+                <li>删除按钮：执行删除操作，删除成功后刷新列表</li>
+            </ul>
+
+            <h3>2.6 查看事务配置详情</h3>
+            <h4>2.6.1 触发方式</h4>
+            <p>点击事务配置列表中某条记录的"查看"按钮。</p>
+
+            <h4>2.6.2 详情内容</h4>
+            <table>
+                <tr>
+                    <th>字段名称</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>消息类型</td>
+                    <td>显示消息类型名称，带标签样式</td>
+                </tr>
+                <tr>
+                    <td>消费者名称</td>
+                    <td>显示消费者名称</td>
+                </tr>
+                <tr>
+                    <td>超时时间</td>
+                    <td>显示超时时间（秒），带标签样式</td>
+                </tr>
+                <tr>
+                    <td>创建时间</td>
+                    <td>显示记录创建时间</td>
+                </tr>
+                <tr>
+                    <td>创建人</td>
+                    <td>显示记录创建人</td>
+                </tr>
+            </table>
+
+            <h4>2.6.3 详情弹窗按钮</h4>
+            <ul>
+                <li>关闭按钮：关闭详情弹窗</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>3. 业务规则</h2>
+            <h3>3.1 消息类型规则</h3>
+            <table>
+                <tr>
+                    <th>消息类型编码</th>
+                    <th>消息类型名称</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>ORDER_CREATE</td>
+                    <td>订单创建</td>
+                    <td>订单创建消息</td>
+                </tr>
+                <tr>
+                    <td>ORDER_UPDATE</td>
+                    <td>订单更新</td>
+                    <td>订单更新消息</td>
+                </tr>
+                <tr>
+                    <td>PAYMENT_NOTIFY</td>
+                    <td>支付通知</td>
+                    <td>支付结果通知消息</td>
+                </tr>
+                <tr>
+                    <td>INVENTORY_CHANGE</td>
+                    <td>库存变更</td>
+                    <td>库存变更消息</td>
+                </tr>
+                <tr>
+                    <td>INVOICE_GENERATE</td>
+                    <td>发票生成</td>
+                    <td>发票生成消息</td>
+                </tr>
+            </table>
+
+            <h3>3.2 消费者名称规则</h3>
+            <table>
+                <tr>
+                    <th>消费者名称</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>FDM</td>
+                    <td>金融数据管理模块</td>
+                </tr>
+                <tr>
+                    <td>APP</td>
+                    <td>应用管理模块</td>
+                </tr>
+                <tr>
+                    <td>APC</td>
+                    <td>应用性能监控模块</td>
+                </tr>
+                <tr>
+                    <td>POC</td>
+                    <td>采购订单管理模块</td>
+                </tr>
+                <tr>
+                    <td>CAC</td>
+                    <td>客户账户管理模块</td>
+                </tr>
+                <tr>
+                    <td>SAC</td>
+                    <td>服务访问控制模块</td>
+                </tr>
+                <tr>
+                    <td>GLC</td>
+                    <td>总账管理模块</td>
+                </tr>
+                <tr>
+                    <td>PAC</td>
+                    <td>支付账户管理模块</td>
+                </tr>
+                <tr>
+                    <td>AAC</td>
+                    <td>资产账户管理模块</td>
+                </tr>
+                <tr>
+                    <td>RAC</td>
+                    <td>风险管理模块</td>
+                </tr>
+                <tr>
+                    <td>SBC</td>
+                    <td>供应链业务模块</td>
+                </tr>
+                <tr>
+                    <td>ARC</td>
+                    <td>档案管理模块</td>
+                </tr>
+                <tr>
+                    <td>SCH</td>
+                    <td>调度管理模块</td>
+                </tr>
+                <tr>
+                    <td>OPS</td>
+                    <td>运维管理模块</td>
+                </tr>
+            </table>
+
+            <h3>3.3 超时时间规则</h3>
+            <ul>
+                <li>超时时间以秒为单位</li>
+                <li>超时时间必须为正整数</li>
+                <li>建议超时时间根据业务实际情况设置，一般建议在30-600秒之间</li>
+                <li>超时时间过短可能导致正常业务无法完成，过长可能影响系统性能</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>4. 数据结构</h2>
+            <h3>4.1 事务配置数据结构</h3>
+            <table>
+                <tr>
+                    <th>字段名</th>
+                    <th>数据类型</th>
+                    <th>说明</th>
+                    <th>是否必填</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>Long</td>
+                    <td>主键ID，唯一标识</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>msgType</td>
+                    <td>String</td>
+                    <td>消息类型编码</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>msgTypeName</td>
+                    <td>String</td>
+                    <td>消息类型名称</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>consumerName</td>
+                    <td>String</td>
+                    <td>消费者名称</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>timeout</td>
+                    <td>Integer</td>
+                    <td>超时时间（秒）</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>createTime</td>
+                    <td>DateTime</td>
+                    <td>创建时间</td>
+                    <td>是</td>
+                </tr>
+                <tr>
+                    <td>creator</td>
+                    <td>String</td>
+                    <td>创建人</td>
+                    <td>是</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>5. 界面设计规范</h2>
+            <h3>5.1 风格要求</h3>
+            <ul>
+                <li>采用简洁、现代的设计风格</li>
+                <li>主色调使用蓝色系，符合企业级应用标准</li>
+                <li>界面元素布局合理，间距适中</li>
+                <li>重要信息使用标签样式突出显示</li>
+            </ul>
+
+            <h3>5.2 交互要求</h3>
+            <ul>
+                <li>所有按钮、输入框、下拉框都有悬停效果</li>
+                <li>弹窗出现和消失有平滑的过渡动画</li>
+                <li>操作成功或失败都有明确的提示</li>
+                <li>删除操作必须有二次确认</li>
+                <li>表单字段未通过校验时有清晰的错误提示</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>6. 非功能需求</h2>
+            <h3>6.1 性能要求</h3>
+            <ul>
+                <li>页面加载时间不超过2秒</li>
+                <li>列表查询响应时间不超过1秒</li>
+                <li>新增、编辑、删除操作响应时间不超过0.5秒</li>
+            </ul>
+
+            <h3>6.2 兼容性要求</h3>
+            <ul>
+                <li>支持主流浏览器：Chrome、Firefox、Edge、Safari</li>
+                <li>支持响应式布局，适配不同屏幕尺寸</li>
+            </ul>
+
+            <h3>6.3 安全性要求</h3>
+            <ul>
+                <li>操作前进行权限验证</li>
+                <li>重要操作进行日志记录</li>
+                <li>数据传输进行加密保护</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

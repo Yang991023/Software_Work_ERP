@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报表管理 - 中国移动新一代ERP系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            height: 60px;
+            background-color: #fff;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .system-logo {
+            display: flex;
+            align-items: center;
+            margin-right: 30px;
+        }
+
+        .logo-img {
+            width: 32px;
+            height: 32px;
+            margin-right: 8px;
+        }
+
+        .system-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1890ff;
+        }
+
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-tab {
+            margin-right: 20px;
+            padding: 20px 0;
+            cursor: pointer;
+            color: #606266;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        /* 行政组织切换下拉框 */
+        .org-selector {
+            position: relative;
+            margin-right: 20px;
+        }
+
+        .org-btn {
+            padding: 8px 16px;
+            background-color: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .org-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .org-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .org-dropdown.show {
+            display: block;
+        }
+
+        .org-option {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .org-option:hover {
+            background-color: #f5f7fa;
+            color: #1890ff;
+        }
+
+        .org-option.active {
+            color: #1890ff;
+            font-weight: 500;
+        }
+
+        /* 主容器 */
+        .container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 200px;
+            background-color: #fff;
+            border-right: 1px solid #e4e7ed;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            padding: 12px 20px;
+            font-size: 12px;
+            color: #909399;
+            font-weight: 500;
+        }
+
+        .menu-items {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .menu-item:hover {
+            background-color: #ecf5ff;
+            color: #1890ff;
+        }
+
+        .menu-item.active {
+            background-color: #ecf5ff;
+            color: #1890ff;
+            border-right: 3px solid #1890ff;
+        }
+
+        .menu-item.has-children {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .submenu {
+            background-color: #f5f7fa;
+            display: none;
+        }
+
+        .submenu.show {
+            display: block;
+        }
+
+        .submenu-item {
+            padding: 10px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submenu-item:hover {
+            background-color: #ecf5ff;
+            color: #1890ff;
+        }
+
+        .submenu-item.active {
+            background-color: #ecf5ff;
+            color: #1890ff;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f7fa;
+        }
+
+        /* 标签页容器 */
+        .tab-container {
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        /* 标签页导航 */
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid #e4e7ed;
+            background-color: #fafafa;
+        }
+
+        .tab-nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-right: 1px solid #e4e7ed;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-nav-item.active {
+            background-color: #fff;
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+        }
+
+        .tab-nav-item:hover {
+            color: #1890ff;
+        }
+
+        .tab-close {
+            font-size: 12px;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .tab-nav-item:hover .tab-close {
+            opacity: 1;
+        }
+
+        /* 标签页内容 */
+        .tab-content {
+            padding: 20px;
+        }
+
+        /* 搜索区域 */
+        .search-section {
+            background-color: #fafafa;
+            padding: 20px;
+            border: 1px solid #e4e7ed;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-item label {
+            color: #606266;
+        }
+
+        .search-item input,
+        .search-item select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            width: 180px;
+            transition: all 0.3s;
+        }
+
+        .search-item input:focus,
+        .search-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #1890ff;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #40a9ff;
+        }
+
+        .btn-secondary {
+            background-color: #fff;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+
+        .btn-secondary:hover {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        /* 按钮区域 */
+        .btn-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* 表格 */
+        .table-container {
+            border: 1px solid #e4e7ed;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e4e7ed;
+        }
+
+        th {
+            background-color: #fafafa;
+            font-weight: 500;
+            color: #303133;
+        }
+
+        tr:hover {
+            background-color: #f5f7fa;
+        }
+
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #1890ff;
+            background-color: transparent;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            color: #40a9ff;
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px;
+            gap: 12px;
+        }
+
+        .pagination-info {
+            color: #606266;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .page-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background-color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .page-btn.active {
+            background-color: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+
+        /* 个人头像和下拉菜单 */
+        .avatar-container {
+            position: relative;
+            margin-left: 20px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #1890ff;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .avatar:hover {
+            background-color: #40a9ff;
+        }
+
+        .avatar-dropdown {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            min-width: 120px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .avatar-dropdown.show {
+            display: block;
+        }
+
+        .avatar-option {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .avatar-option:hover {
+            background-color: #f5f7fa;
+            color: #1890ff;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            border-radius: 4px;
+            padding: 24px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e4e7ed;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+        }
+
+        .modal-close {
+            font-size: 16px;
+            cursor: pointer;
+            color: #909399;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #303133;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-item {
+            margin-bottom: 16px;
+        }
+
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: #606266;
+            font-weight: 500;
+        }
+
+        .form-item input,
+        .form-item select,
+        .form-item textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus,
+        .form-item textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e4e7ed;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .container {
+                flex-direction: column;
+            }
+
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-item input,
+            .search-item select {
+                width: 100%;
+            }
+
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="header-left">
+            <div class="system-logo">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%231890ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='8' y1='21' x2='16' y2='21'%3E%3C/line%3E%3Cline x1='12' y1='17' x2='12' y2='21'%3E%3C/line%3E%3C/svg%3E" alt="Logo" class="logo-img">
+                <span class="system-name">中国移动新一代ERP系统</span>
+            </div>
+            <ul class="nav-tabs">
+                <li class="nav-tab">工作台</li>
+                <li class="nav-tab">采购到付款</li>
+                <li class="nav-tab">核算到报告</li>
+                <li class="nav-tab">项目到资产</li>
+                <li class="nav-tab">销售到收入</li>
+                <li class="nav-tab">基础数据管理</li>
+                <li class="nav-tab active">开发中心</li>
+                <li class="nav-tab">系统管理</li>
+                <li class="nav-tab">安全管理</li>
+            </ul>
+        </div>
+        <div class="header-right">
+            <!-- 行政组织切换下拉框 -->
+            <div class="org-selector">
+                <button class="org-btn" onclick="toggleOrgDropdown()">
+                    <span>中国移动集团</span>
+                    <span>▼</span>
+                </button>
+                <div class="org-dropdown" id="orgDropdown">
+                    <div class="org-option active" onclick="switchOrg('中国移动集团')">中国移动集团</div>
+                    <div class="org-option" onclick="switchOrg('北京分公司')">北京分公司</div>
+                    <div class="org-option" onclick="switchOrg('上海分公司')">上海分公司</div>
+                    <div class="org-option" onclick="switchOrg('广东分公司')">广东分公司</div>
+                    <div class="org-option" onclick="switchOrg('浙江分公司')">浙江分公司</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn btn-secondary">+</button>
+                <button class="btn btn-secondary">📊</button>
+            </div>
+            <!-- 个人头像和下拉菜单 -->
+            <div class="avatar-container">
+                <div class="avatar" onclick="toggleAvatarDropdown()">
+                    管
+                </div>
+                <div class="avatar-dropdown" id="avatarDropdown">
+                    <div class="avatar-option" onclick="goToProfile()">个人中心</div>
+                    <div class="avatar-option" onclick="logout()">退出登录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 左侧菜单 -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="section-title">权限管理</div>
+                <ul class="menu-items">
+                    <li class="menu-item"><a href="index.html" style="text-decoration: none; color: inherit; display: block;">首页</a></li>
+                    <li class="menu-item"><a href="user_role.html" style="text-decoration: none; color: inherit; display: block;">用户管理</a></li>
+                    <li class="menu-item"><a href="role.html" style="text-decoration: none; color: inherit; display: block;">角色管理</a></li>
+                    <li class="menu-item"><a href="menu.html" style="text-decoration: none; color: inherit; display: block;">菜单管理</a></li>
+                    <li class="menu-item"><a href="data.html" style="text-decoration: none; color: inherit; display: block;">数据资源管理</a></li>
+                    <li class="menu-item"><a href="api.html" style="text-decoration: none; color: inherit; display: block;">API管理</a></li>
+                    <li class="menu-item"><a href="response-code.html" style="text-decoration: none; color: inherit; display: block;">响应码管理</a></li>
+                    <li class="menu-item active"><a href="report-management-new.html" style="text-decoration: none; color: inherit; display: block;">报表管理</a></li>
+                    <li class="menu-item"><a href="org_mapping.html" style="text-decoration: none; color: inherit; display: block;">组织映射管理</a></li>
+                    <li class="menu-item has-children">
+                        <span>系统设置</span>
+                        <span>▶</span>
+                        <ul class="submenu">
+                            <li class="submenu-item">参数设置</li>
+                            <li class="submenu-item">日志管理</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <div class="tab-container">
+                <!-- 标签页导航 -->
+                <div class="tab-nav">
+                    <div class="tab-nav-item active">报表管理</div>
+                </div>
+
+                <!-- 标签页内容 -->
+                <div class="tab-content">
+                    <!-- 报表管理 -->
+                    <div id="reportContent" class="content-panel active">
+                        <h3>报表管理</h3>
+                        
+                        <!-- 搜索区域 -->
+                        <div class="search-section">
+                            <div class="search-row">
+                                <div class="search-item">
+                                    <label>来源：</label>
+                                    <select id="reportSource">
+                                        <option value="all">全部</option>
+                                        <option value="dts">dts</option>
+                                        <option value="FineReport">FineReport</option>
+                                        <option value="系统内部">系统内部</option>
+                                    </select>
+                                </div>
+                                <div class="search-item">
+                                    <label>归属应用：</label>
+                                    <select id="reportApp">
+                                        <option value="all">全部</option>
+                                        <option value="系统管理（含工作台）">系统管理（含工作台）</option>
+                                        <option value="基础数据服务">基础数据服务</option>
+                                        <option value="开发中心">开发中心</option>
+                                        <option value="应付款算中心服务">应付款算中心服务</option>
+                                        <option value="采购订单中心服务">采购订单中心服务</option>
+                                        <option value="成本核算中心服务">成本核算中心服务</option>
+                                        <option value="子分类账中心服务">子分类账中心服务</option>
+                                        <option value="总账中心服务">总账中心服务</option>
+                                        <option value="工程">工程</option>
+                                        <option value="资产">资产</option>
+                                        <option value="收入">收入</option>
+                                        <option value="结算">结算</option>
+                                        <option value="应收">应收</option>
+                                        <option value="指挥调度">指挥调度</option>
+                                        <option value="运维运营">运维运营</option>
+                                    </select>
+                                </div>
+                                <div class="search-item">
+                                    <label>报表名称：</label>
+                                    <input type="text" id="reportName" placeholder="请输入报表名称">
+                                </div>
+                                <div class="search-item" style="margin-left: auto; gap: 12px;">
+                                    <button class="btn btn-primary" onclick="searchReport()">
+                                        🔍 搜索
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="resetSearch()">
+                                        🔄 重置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 按钮区域 -->
+                        <div class="btn-section">
+                            <button class="btn btn-primary" onclick="openAddModal()">
+                                ➕ 新增
+                            </button>
+                        </div>
+
+                        <!-- 表格 -->
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>报表名称</th>
+                                        <th>报表来源</th>
+                                        <th>归属应用</th>
+                                        <th>创建时间</th>
+                                        <th>创建人</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody">
+                                    <!-- 报表数据将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 分页 -->
+                        <div class="pagination">
+                            <div class="pagination-info">总共 <span id="totalCount">20</span> 条</div>
+                            <div class="pagination-controls">
+                                <button class="page-btn" onclick="changePage(0)">‹</button>
+                                <button class="page-btn active" onclick="changePage(1)">1</button>
+                                <button class="page-btn" onclick="changePage(2)">2</button>
+                                <button class="page-btn" onclick="changePage(3)">›</button>
+                                <select onchange="changePageSize(this.value)">
+                                    <option value="10">10条/页</option>
+                                    <option value="20">20条/页</option>
+                                    <option value="50">50条/页</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报表详情模态框 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="detailModalTitle">报表详情</h4>
+                <span class="modal-close" onclick="closeDetailModal()">×</span>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <!-- 详情内容将通过JavaScript动态生成 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑报表模态框 -->
+    <div class="modal" id="addEditModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="addEditModalTitle">新增报表</h4>
+                <span class="modal-close" onclick="closeAddEditModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label for="modalReportName">报表名称：<span style="color: red;">*</span></label>
+                    <input type="text" id="modalReportName" placeholder="请输入报表名称">
+                </div>
+                <div class="form-item">
+                    <label for="modalReportSource">报表来源：<span style="color: red;">*</span></label>
+                    <select id="modalReportSource">
+                        <option value="dts">dts</option>
+                        <option value="FineReport">FineReport</option>
+                        <option value="系统内部">系统内部</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label for="modalReportApp">归属应用：<span style="color: red;">*</span></label>
+                    <select id="modalReportApp">
+                        <option value="系统管理（含工作台）">系统管理（含工作台）</option>
+                        <option value="基础数据服务">基础数据服务</option>
+                        <option value="开发中心">开发中心</option>
+                        <option value="应付款算中心服务">应付款算中心服务</option>
+                        <option value="采购订单中心服务">采购订单中心服务</option>
+                        <option value="成本核算中心服务">成本核算中心服务</option>
+                        <option value="子分类账中心服务">子分类账中心服务</option>
+                        <option value="总账中心服务">总账中心服务</option>
+                        <option value="工程">工程</option>
+                        <option value="资产">资产</option>
+                        <option value="收入">收入</option>
+                        <option value="结算">结算</option>
+                        <option value="应收">应收</option>
+                        <option value="指挥调度">指挥调度</option>
+                        <option value="运维运营">运维运营</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label for="modalReportUrl">URL：<span style="color: red;">*</span></label>
+                    <input type="text" id="modalReportUrl" placeholder="请输入报表URL">
+                </div>
+                <div class="form-item">
+                    <label for="modalReportDescription">描述：</label>
+                    <textarea id="modalReportDescription" rows="4" placeholder="请输入报表描述"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddEditModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveReport()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟报表数据
+        const reportData = [
+            {
+                id: 1,
+                name: '采购订单执行情况报表',
+                source: '系统内部',
+                app: '采购订单中心服务',
+                createTime: '2026-01-25 10:30:00',
+                creator: '陈业',
+                url: '#',
+                details: {
+                    description: '采购订单执行情况统计报表，包含订单数量、执行状态、金额等信息',
+                    createTime: '2026-01-25 10:30:00',
+                    updateTime: '2026-01-25 11:00:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 2,
+                name: '供应商分析报表',
+                source: 'FineReport',
+                app: '采购订单中心服务',
+                createTime: '2026-01-24 14:20:00',
+                creator: '李念',
+                url: '#',
+                details: {
+                    description: '供应商绩效分析报表，包含供应商评分、交付及时率、质量合格率等信息',
+                    createTime: '2026-01-24 14:20:00',
+                    updateTime: '2026-01-24 15:30:00',
+                    status: '正常',
+                    frequency: '每周',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 3,
+                name: '凭证审核统计报表',
+                source: '系统内部',
+                app: '总账中心服务',
+                createTime: '2026-01-25 09:15:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '凭证审核情况统计报表，包含审核数量、审核通过率、审核时间等信息',
+                    createTime: '2026-01-25 09:15:00',
+                    updateTime: '2026-01-25 09:15:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 4,
+                name: '科目余额报表',
+                source: 'dts',
+                app: '总账中心服务',
+                createTime: '2026-01-23 16:45:00',
+                creator: '黄铭锵',
+                url: '#',
+                details: {
+                    description: '科目余额统计报表，包含各科目余额、变动情况等信息',
+                    createTime: '2026-01-23 16:45:00',
+                    updateTime: '2026-01-24 10:20:00',
+                    status: '正常',
+                    frequency: '每月',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 5,
+                name: '资产折旧报表',
+                source: '系统内部',
+                app: '资产',
+                createTime: '2026-01-25 10:15:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '资产折旧计提情况报表，包含折旧金额、折旧方法、资产类别等信息',
+                    createTime: '2026-01-25 10:15:00',
+                    updateTime: '2026-01-25 10:15:00',
+                    status: '正常',
+                    frequency: '每月',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 6,
+                name: '项目成本分析报表',
+                source: 'FineReport',
+                app: '工程',
+                createTime: '2026-01-22 11:30:00',
+                creator: '陈业',
+                url: '#',
+                details: {
+                    description: '项目成本分析报表，包含项目预算、实际成本、成本差异等信息',
+                    createTime: '2026-01-22 11:30:00',
+                    updateTime: '2026-01-22 11:30:00',
+                    status: '正常',
+                    frequency: '按需',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 7,
+                name: '销售订单执行报表',
+                source: '系统内部',
+                app: '收入',
+                createTime: '2026-01-25 11:45:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '销售订单执行情况报表，包含订单数量、执行状态、收入等信息',
+                    createTime: '2026-01-25 11:45:00',
+                    updateTime: '2026-01-25 11:45:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 8,
+                name: '客户信用分析报表',
+                source: 'dts',
+                app: '应收',
+                createTime: '2026-01-24 13:15:00',
+                creator: '李念',
+                url: '#',
+                details: {
+                    description: '客户信用分析报表，包含客户信用额度、使用情况、信用等级等信息',
+                    createTime: '2026-01-24 13:15:00',
+                    updateTime: '2026-01-24 14:20:00',
+                    status: '正常',
+                    frequency: '每月',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 9,
+                name: '基础数据同步报表',
+                source: '系统内部',
+                app: '基础数据服务',
+                createTime: '2026-01-25 10:00:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '基础数据同步情况报表，包含同步状态、同步时间、同步记录等信息',
+                    createTime: '2026-01-25 10:00:00',
+                    updateTime: '2026-01-25 10:00:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 10,
+                name: '数据质量分析报表',
+                source: 'FineReport',
+                app: '基础数据服务',
+                createTime: '2026-01-23 15:30:00',
+                creator: '黄铭锵',
+                url: '#',
+                details: {
+                    description: '基础数据质量分析报表，包含数据完整性、准确性、一致性等信息',
+                    createTime: '2026-01-23 15:30:00',
+                    updateTime: '2026-01-24 09:45:00',
+                    status: '正常',
+                    frequency: '每周',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 11,
+                name: '系统性能报表',
+                source: '系统内部',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-25 08:00:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '系统性能监控报表，包含CPU使用率、内存使用率、响应时间等信息',
+                    createTime: '2026-01-25 08:00:00',
+                    updateTime: '2026-01-25 08:00:00',
+                    status: '正常',
+                    frequency: '每小时',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 12,
+                name: '数据库连接报表',
+                source: '系统内部',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-25 08:05:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '数据库连接状态报表，包含连接数、连接状态、响应时间等信息',
+                    createTime: '2026-01-25 08:05:00',
+                    updateTime: '2026-01-25 08:05:00',
+                    status: '正常',
+                    frequency: '每小时',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 13,
+                name: '缓存使用报表',
+                source: 'dts',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-25 12:30:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '缓存使用情况报表，包含缓存命中率、缓存大小、缓存失效等信息',
+                    createTime: '2026-01-25 12:30:00',
+                    updateTime: '2026-01-25 12:30:00',
+                    status: '告警',
+                    frequency: '每小时',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 14,
+                name: '网络连接报表',
+                source: '系统内部',
+                app: '运维运营',
+                createTime: '2026-01-25 16:45:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '网络连接状态报表，包含网络延迟、丢包率、连接数等信息',
+                    createTime: '2026-01-25 16:45:00',
+                    updateTime: '2026-01-25 16:45:00',
+                    status: '错误',
+                    frequency: '每小时',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 15,
+                name: '用户登录统计报表',
+                source: 'FineReport',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-22 10:15:00',
+                creator: '陈业',
+                url: '#',
+                details: {
+                    description: '用户登录情况统计报表，包含登录次数、登录时间、登录地点等信息',
+                    createTime: '2026-01-22 10:15:00',
+                    updateTime: '2026-01-23 09:30:00',
+                    status: '正常',
+                    frequency: '每周',
+                    format: 'Excel'
+                }
+            },
+            {
+                id: 16,
+                name: '操作日志报表',
+                source: '系统内部',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-25 23:59:59',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '系统操作日志报表，包含操作类型、操作时间、操作用户等信息',
+                    createTime: '2026-01-25 23:59:59',
+                    updateTime: '2026-01-25 23:59:59',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 17,
+                name: '权限变更报表',
+                source: '系统内部',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-24 23:59:59',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '权限变更情况报表，包含权限变更类型、变更时间、变更人等信息',
+                    createTime: '2026-01-24 23:59:59',
+                    updateTime: '2026-01-24 23:59:59',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 18,
+                name: '系统异常报表',
+                source: 'dts',
+                app: '运维运营',
+                createTime: '2026-01-25 14:30:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '系统异常情况报表，包含异常类型、发生时间、处理状态等信息',
+                    createTime: '2026-01-25 14:30:00',
+                    updateTime: '2026-01-25 14:30:00',
+                    status: '告警',
+                    frequency: '实时',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 19,
+                name: '数据备份报表',
+                source: '系统内部',
+                app: '运维运营',
+                createTime: '2026-01-25 02:00:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '数据备份情况报表，包含备份时间、备份大小、备份状态等信息',
+                    createTime: '2026-01-25 02:00:00',
+                    updateTime: '2026-01-25 02:00:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            },
+            {
+                id: 20,
+                name: '系统配置变更报表',
+                source: 'FineReport',
+                app: '系统管理（含工作台）',
+                createTime: '2026-01-23 16:00:00',
+                creator: '系统',
+                url: '#',
+                details: {
+                    description: '系统配置变更情况报表，包含配置项、变更时间、变更人等信息',
+                    createTime: '2026-01-23 16:00:00',
+                    updateTime: '2026-01-23 16:00:00',
+                    status: '正常',
+                    frequency: '每日',
+                    format: 'PDF'
+                }
+            }
+        ];
+
+        // 初始化报表表格
+        function initReportTable() {
+            const tableBody = document.getElementById('reportTableBody');
+            tableBody.innerHTML = '';
+
+            reportData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.source}</td>
+                    <td>${item.app}</td>
+                    <td>${item.createTime}</td>
+                    <td>${item.creator}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="openReport(${index})">打开</button>
+                            <button class="action-btn" onclick="openDetailModal(${index})">详情</button>
+                            <button class="action-btn" onclick="openEditModal(${index})">编辑</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('totalCount').textContent = reportData.length;
+        }
+
+        // 打开报表
+        function openReport(index) {
+            const item = reportData[index];
+            // 实际应用中应该跳转到报表页面
+            alert(`打开报表：${item.name}`);
+        }
+
+        // 打开详情模态框
+        function openDetailModal(index) {
+            const item = reportData[index];
+            document.getElementById('detailModalTitle').textContent = `报表详情 - ${item.name}`;
+            
+            const modalBody = document.getElementById('detailModalBody');
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 15px;">
+                    <strong>报表名称：</strong>${item.name}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>报表来源：</strong>${item.source}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>归属应用：</strong>${item.app}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>URL：</strong>${item.url}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>描述：</strong>
+                    <div style="white-space: pre-wrap; margin-top: 5px; padding: 10px; background-color: #f5f7fa; border-radius: 4px;">
+                        ${item.details.description}
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>创建时间：</strong>${item.createTime}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>创建人：</strong>${item.creator}
+                </div>
+            `;
+            
+            document.getElementById('detailModal').classList.add('show');
+        }
+
+        // 关闭详情模态框
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        // 搜索报表
+        function searchReport() {
+            const source = document.getElementById('reportSource').value;
+            const app = document.getElementById('reportApp').value;
+            const name = document.getElementById('reportName').value;
+
+            let filteredData = reportData;
+
+            // 按来源筛选
+            if (source !== 'all') {
+                filteredData = filteredData.filter(item => item.source === source);
+            }
+
+            // 按归属应用筛选
+            if (app !== 'all') {
+                filteredData = filteredData.filter(item => item.app === app);
+            }
+
+            // 按报表名称筛选
+            if (name) {
+                filteredData = filteredData.filter(item => item.name.includes(name));
+            }
+
+            // 更新表格
+            const tableBody = document.getElementById('reportTableBody');
+            tableBody.innerHTML = '';
+
+            filteredData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.source}</td>
+                    <td>${item.app}</td>
+                    <td>${item.createTime}</td>
+                    <td>${item.creator}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="openReport(${reportData.indexOf(item)})">打开</button>
+                            <button class="action-btn" onclick="openDetailModal(${reportData.indexOf(item)})">详情</button>
+                            <button class="action-btn" onclick="openEditModal(${reportData.indexOf(item)})">编辑</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('totalCount').textContent = filteredData.length;
+        }
+
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('reportSource').value = 'all';
+            document.getElementById('reportApp').value = 'all';
+            document.getElementById('reportName').value = '';
+            initReportTable();
+        }
+
+        // 分页功能
+        function changePage(page) {
+            // 实际应用中应该根据页码加载对应的数据
+            console.log('切换到第', page, '页');
+        }
+
+        function changePageSize(size) {
+            // 实际应用中应该根据每页大小重新加载数据
+            console.log('每页显示', size, '条');
+        }
+
+        // 行政组织切换下拉框
+        function toggleOrgDropdown() {
+            const dropdown = document.getElementById('orgDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function switchOrg(orgName) {
+            const orgBtn = document.querySelector('.org-btn span:first-child');
+            orgBtn.textContent = orgName;
+            
+            const options = document.querySelectorAll('.org-option');
+            options.forEach(option => {
+                option.classList.remove('active');
+                if (option.textContent === orgName) {
+                    option.classList.add('active');
+                }
+            });
+            
+            const dropdown = document.getElementById('orgDropdown');
+            dropdown.classList.remove('show');
+            
+            console.log(`切换到行政组织：${orgName}`);
+        }
+
+        // 个人头像下拉菜单
+        function toggleAvatarDropdown() {
+            const dropdown = document.getElementById('avatarDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function goToProfile() {
+            window.location.href = 'profile.html';
+        }
+
+        function logout() {
+            window.location.href = 'login.html';
+        }
+
+        // 打开新增报表模态框
+        function openAddModal() {
+            document.getElementById('addEditModalTitle').textContent = '新增报表';
+            document.getElementById('modalReportName').value = '';
+            document.getElementById('modalReportSource').value = '系统内部';
+            document.getElementById('modalReportApp').value = '系统管理（含工作台）';
+            document.getElementById('modalReportUrl').value = '';
+            document.getElementById('modalReportDescription').value = '';
+            window.currentEditIndex = -1;
+            document.getElementById('addEditModal').classList.add('show');
+        }
+
+        // 打开编辑报表模态框
+        function openEditModal(index) {
+            const item = reportData[index];
+            document.getElementById('addEditModalTitle').textContent = '编辑报表';
+            document.getElementById('modalReportName').value = item.name;
+            document.getElementById('modalReportSource').value = item.source;
+            document.getElementById('modalReportApp').value = item.app;
+            document.getElementById('modalReportUrl').value = item.url;
+            document.getElementById('modalReportDescription').value = item.details.description;
+            window.currentEditIndex = index;
+            document.getElementById('addEditModal').classList.add('show');
+        }
+
+        // 关闭新增/编辑报表模态框
+        function closeAddEditModal() {
+            document.getElementById('addEditModal').classList.remove('show');
+        }
+
+        // 保存报表
+        function saveReport() {
+            const name = document.getElementById('modalReportName').value;
+            const source = document.getElementById('modalReportSource').value;
+            const app = document.getElementById('modalReportApp').value;
+            const url = document.getElementById('modalReportUrl').value;
+            const description = document.getElementById('modalReportDescription').value;
+
+            if (!name) {
+                alert('请输入报表名称');
+                return;
+            }
+
+            if (!source) {
+                alert('请选择报表来源');
+                return;
+            }
+
+            if (!app) {
+                alert('请选择归属应用');
+                return;
+            }
+
+            if (!url) {
+                alert('请输入报表URL');
+                return;
+            }
+
+            if (window.currentEditIndex === -1) {
+                // 新增报表
+                const newReport = {
+                    id: reportData.length + 1,
+                    name: name,
+                    source: source,
+                    app: app,
+                    createTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                    creator: '当前用户',
+                    url: url,
+                    details: {
+                        description: description,
+                        createTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                        updateTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                        status: '正常',
+                        frequency: '按需',
+                        format: 'Excel'
+                    }
+                };
+                reportData.push(newReport);
+            } else {
+                // 编辑报表
+                const report = reportData[window.currentEditIndex];
+                report.name = name;
+                report.source = source;
+                report.app = app;
+                report.url = url;
+                report.details.description = description;
+                report.details.updateTime = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            }
+
+            initReportTable();
+            closeAddEditModal();
+            alert('保存成功！');
+        }
+
+        // 初始化页面
+        function initPage() {
+            initReportTable();
+        }
+
+        // 页面加载完成后初始化
+        window.onload = initPage;
+    </script>
+</body>
+</html>

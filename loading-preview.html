@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>加载中状态预览</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+    .animate-bounce {
+      animation: bounce 0.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 flex flex-col">
+  <div class="h-12 bg-white border-b border-gray-200 flex items-center px-4 flex-shrink-0">
+    <div class="text-base font-bold text-blue-600 mr-6">中国移动新一代ERP系统</div>
+    <div class="flex items-center gap-1">
+      <button class="px-3 py-1.5 text-sm bg-blue-50 text-blue-600 font-medium border-t border-x border-blue-200 rounded-t">工作台</button>
+      <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">采购到付款</button>
+      <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">核算到报告</button>
+      <button class="px-3 py-1.5 text-sm bg-blue-50 text-blue-600 font-medium border-t border-x border-blue-200 rounded-t">销售到收款</button>
+      <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目到资产</button>
+      <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">基础数据管理</button>
+      <button class="px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">开发中心</button>
+    </div>
+    <div class="ml-auto flex items-center gap-4">
+      <div class="text-sm text-gray-600">中国移动通信集团</div>
+      <div class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center">
+        <span class="text-xs text-blue-600 font-medium">管</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="flex flex-1 overflow-hidden">
+    <div class="w-56 bg-white border-r border-gray-200 flex-shrink-0">
+      <div class="p-4">
+        <div class="text-sm font-medium text-gray-500 mb-2 mt-2">应收业务中心</div>
+        <div class="pl-2 text-sm text-gray-600 py-1.5">应收账单管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">应收账单管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">应收配置管理</div>
+        <div class="text-sm font-medium text-gray-500 mb-2 mt-6">收款业务中心</div>
+        <div class="pl-2 text-sm text-blue-600 font-medium bg-blue-50 py-1.5 rounded">收款单管理</div>
+        <div class="pl-6 text-sm text-blue-600 font-medium py-1.5">收款单管理</div>
+        <div class="pl-6 text-sm text-blue-600 font-medium py-1.5 bg-blue-50 rounded">收款单管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">收款核销管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">核销管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">核销历史管理</div>
+        <div class="pl-6 text-sm text-gray-500 py-1.5">收款配置管理</div>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-gray-50 flex flex-col">
+      <div class="bg-white border-b border-gray-200 px-2 py-1 flex items-center gap-1">
+        <div class="flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-600 text-sm font-medium border-b-2 border-blue-600 -mb-px">收款单管理</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">收入账单管理</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目申请单</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目支出转出单管理</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目支出单管理</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目支出导入复核</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目成本查询</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">项目信息</div>
+        <div class="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600">期间运营</div>
+      </div>
+
+      <div class="flex-1 flex items-center justify-center bg-gray-50">
+        <div class="flex flex-col items-center gap-4">
+          <div class="relative">
+            <div class="w-16 h-16 border-4 border-blue-200 rounded-full animate-spin border-t-blue-600"></div>
+            <div class="absolute inset-0 w-16 h-16 border-4 border-transparent rounded-full animate-spin border-b-blue-400" style={{ animationDuration: '1.5s' }}></div>
+          </div>
+          <div class="text-lg font-medium text-gray-600 tracking-wide">加载中...</div>
+          <div class="flex gap-1">
+            {[...Array(3)].map((_, i) => (
+              <div
+                key={i}
+                className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

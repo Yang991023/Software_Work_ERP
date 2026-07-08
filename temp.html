@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一序列配置管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4A90D9;
+            --primary-light: #6BA3E0;
+            --primary-dark: #3A7BC8;
+            --success: #52C41A;
+            --warning: #FAAD14;
+            --danger: #FF4D4F;
+            --bg-page: #F0F2F5;
+            --bg-card: #FFFFFF;
+            --bg-sidebar: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border-color: #E5E7EB;
+            --border-light: #F3F4F6;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.05);
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-page);
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .top-nav-inner {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            padding: 0 24px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .top-menu {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex: 1;
+            margin-left: 40px;
+        }
+
+        .top-menu-item {
+            padding: 16px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .top-menu-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .top-menu-item.active {
+            color: white;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .top-menu-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-greeting {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(74, 144, 217, 0.05);
+        }
+
+        .sidebar-header-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            padding-left: 12px;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 8px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-group {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-group-title {
+            padding: 8px 16px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .sidebar-item.active {
+            background: rgba(74, 144, 217, 0.08);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-item-icon {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-item.active .sidebar-item-icon {
+            color: var(--primary);
+        }
+
+        .sidebar-item-arrow {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .sidebar-item:hover .sidebar-item-arrow,
+        .sidebar-item.active .sidebar-item-arrow {
+            color: var(--primary);
+        }
+
+        .sidebar-item-arrow.expanded {
+            transform: rotate(90deg);
+        }
+
+        .expandable-menu {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .expandable-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px 9px 44px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+
+        .expandable-item:hover {
+            background: var(--border-light);
+        }
+
+        .expandable-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .expandable-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .expandable-item:hover::before,
+        .expandable-item.active::before {
+            background: var(--primary);
+        }
+
+        .content-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .page-header {
+            margin-bottom: 16px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .filter-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .filter-header i {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #3DAD1A 100%);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #D49614 100%);
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(250, 173, 20, 0.3);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .table-card {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .table-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: var(--bg-page);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .data-table tbody tr:hover td {
+            background: var(--bg-page);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .code-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.15);
+            border-radius: var(--radius-sm);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--primary);
+        }
+
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            background: rgba(82, 196, 26, 0.08);
+            border: 1px solid rgba(82, 196, 26, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--success);
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .level-global {
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.15);
+            color: var(--primary);
+        }
+
+        .level-specific {
+            background: rgba(255, 149, 0, 0.08);
+            border: 1px solid rgba(255, 149, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .app-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .sequence-sample {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--bg-page);
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .action-btn-edit {
+            color: var(--primary);
+        }
+
+        .action-btn-edit:hover:not(:disabled) {
+            background: rgba(74, 144, 217, 0.08);
+        }
+
+        .action-btn-delete {
+            color: var(--danger);
+        }
+
+        .action-btn-delete:hover:not(:disabled) {
+            background: rgba(255, 77, 79, 0.08);
+        }
+
+        .action-btn-submit {
+            color: var(--success);
+        }
+
+        .action-btn-submit:hover:not(:disabled) {
+            background: rgba(82, 196, 26, 0.08);
+        }
+
+        .action-btn-disable {
+            color: var(--danger);
+        }
+
+        .action-btn-disable:hover:not(:disabled) {
+            background: rgba(255, 77, 79, 0.08);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-draft {
+            background: rgba(156, 163, 175, 0.08);
+            border: 1px solid rgba(156, 163, 175, 0.15);
+            color: var(--text-muted);
+        }
+
+        .status-pending {
+            background: rgba(250, 173, 20, 0.08);
+            border: 1px solid rgba(250, 173, 20, 0.15);
+            color: var(--warning);
+        }
+
+        .status-active {
+            background: rgba(82, 196, 26, 0.08);
+            border: 1px solid rgba(82, 196, 26, 0.15);
+            color: var(--success);
+        }
+
+        .status-disabled {
+            background: rgba(255, 77, 79, 0.08);
+            border: 1px solid rgba(255, 77, 79, 0.15);
+            color: var(--danger);
+        }
+
+        .status-badge i {
+            font-size: 8px;
+        }
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-page);
+            flex-shrink: 0;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 3px;
+        }
+
+        .page-btn {
+            min-width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 0 8px;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-title i {
+            color: var(--primary);
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 16px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-page);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .config-items-section {
+            margin-top: 16px;
+        }
+
+        .config-items-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .config-items-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .config-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .config-item {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            transition: var(--transition);
+        }
+
+        .config-item:hover {
+            border-color: var(--primary);
+        }
+
+        .config-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .config-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .config-number {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .config-item-actions {
+            display: flex;
+            gap: 3px;
+        }
+
+        .config-item-action {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: var(--transition);
+        }
+
+        .config-item-action:hover {
+            background: var(--bg-card);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .config-item-action.remove:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .logic-builder {
+            background: var(--bg-card);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logic-builder-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .logic-tokens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .logic-token {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logic-token:hover {
+            background: rgba(74, 144, 217, 0.15);
+        }
+
+        .logic-preview {
+            padding: 8px 12px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-primary);
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logic-preview.empty {
+            color: var(--text-muted);
+        }
+
+        .modal-section {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 14px;
+        }
+
+        .modal-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+
+        .modal-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-section-total .form-grid {
+            padding: 14px;
+            margin: 0;
+        }
+
+        .modal-section-total .form-group {
+            margin: 0;
+        }
+
+        .modal-section-detail .logic-items {
+            padding: 10px 14px;
+        }
+
+        .logic-items-empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .logic-items-empty i {
+            font-size: 32px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .logic-items-empty p {
+            font-size: 13px;
+        }
+
+        .logic-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .logic-item:hover {
+            border-color: var(--primary);
+        }
+
+        .logic-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .logic-item-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+        }
+
+        .logic-item-drag {
+            color: var(--text-muted);
+            cursor: grab;
+            font-size: 12px;
+        }
+
+        .logic-item-index {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .logic-item-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .logic-item-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .logic-item-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: var(--transition);
+        }
+
+        .logic-item-btn:hover {
+            background: var(--bg-page);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .logic-item-btn.remove:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .logic-item-body {
+            padding: 12px;
+        }
+
+        .logic-item-body .form-grid {
+            margin-bottom: 10px;
+        }
+
+        .logic-item-body .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-section-preview {
+            margin-bottom: 0;
+        }
+
+        .sequence-preview {
+            padding: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .preview-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .preview-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 500;
+            background: rgba(74, 144, 217, 0.08);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px dashed var(--primary);
+        }
+
+        .preview-box {
+            padding: 12px 14px;
+            background: var(--bg-page);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .preview-box .preview-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .preview-box .preview-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+            background: rgba(74, 144, 217, 0.1);
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--primary);
+            flex: 1;
+        }
+
+        .modal-section-total {
+            margin-bottom: 14px;
+        }
+
+        .modal-section-total .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            padding: 14px;
+            margin: 0;
+        }
+
+        .modal-section-total .form-group {
+            margin: 0;
+        }
+
+        .config-items-list {
+            padding: 10px 14px;
+        }
+
+        .config-items-empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .config-items-empty i {
+            font-size: 32px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .config-items-empty p {
+            font-size: 13px;
+        }
+
+        .config-row-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .config-row-item:hover {
+            border-color: var(--primary);
+        }
+
+        .config-row-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .config-row-index {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .config-row-fields {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .config-row-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .config-row-field .form-label {
+            font-size: 12px;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .config-row-field .form-input,
+        .config-row-field .form-select {
+            height: 30px;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .config-row-field .form-select {
+            min-width: 100px;
+        }
+
+        .config-row-field .form-input[type="text"] {
+            width: 80px;
+        }
+
+        .config-row-field .form-input[type="number"] {
+            width: 60px;
+        }
+
+        .config-row-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .config-row-btn:hover {
+            background: var(--bg-page);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .config-row-btn.remove:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            background: var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .toggle-switch.active::before {
+            transform: translateX(18px);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: var(--transition);
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--bg-page);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            color: var(--text-muted);
+            font-size: 22px;
+        }
+
+        .empty-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .empty-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-menu {
+                display: none;
+            }
+            .filter-form {
+                flex-direction: column;
+            }
+            .form-group {
+                min-width: 100%;
+            }
+            .filter-actions {
+                width: 100%;
+            }
+            .filter-actions .btn {
+                flex: 1;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .sequence-sample {
+                max-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav class="top-nav">
+            <div class="top-nav-inner">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <span class="logo-text">序列配置管理</span>
+                </div>
+                <div class="top-menu">
+                    <button class="top-menu-item active" onclick="navigateTo('sequence')">序列配置</button>
+                    <button class="top-menu-item" onclick="navigateTo('transaction')">事务配置</button>
+                </div>
+                <div class="user-section">
+                    <div class="user-greeting">下午好，管理员</div>
+                    <div class="user-avatar">管</div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-header-title">系统管理</div>
+                </div>
+                <div class="sidebar-menu">
+                    <div class="sidebar-item active" onclick="navigateTo('sequence')">
+                        <i class="sidebar-item-icon fas fa-sitemap"></i>
+                        <span>序列配置管理</span>
+                    </div>
+                    <div class="sidebar-item" onclick="navigateTo('transaction')">
+                        <i class="sidebar-item-icon fas fa-exchange-alt"></i>
+                        <span>事务配置管理</span>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <div class="page-header">
+                    <h1 class="page-title">统一序列配置管理</h1>
+                    <p class="page-subtitle">管理和配置各类业务序列的生成规则</p>
+                </div>
+
+                <section class="filter-card">
+                    <div class="filter-header">
+                        <i class="fas fa-search"></i>
+                        筛选条件
+                    </div>
+                    <div class="filter-form">
+                        <div class="form-group">
+                            <label class="form-label">配置编码</label>
+                            <input type="text" class="form-input" v-model="filters.code" placeholder="请输入配置编码" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">归属应用</label>
+                            <select class="form-select" v-model="filters.app">
+                                <option value="">全部</option>
+                                <option v-for="app in appList" :key="app" :value="app">{{ app }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">状态</label>
+                            <select class="form-select" v-model="filters.status">
+                                <option value="">全部</option>
+                                <option value="draft">草稿</option>
+                                <option value="pending">审批中</option>
+                                <option value="active">已启用</option>
+                                <option value="disabled">停用</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" @click="handleSearch">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" @click="handleReset">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="table-card">
+                    <div class="table-header">
+                        <span class="table-title">配置列表</span>
+                        <button class="btn btn-success" @click="openAddModal">
+                            <i class="fas fa-plus"></i> 新增配置
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>编码</th>
+                                    <th>归属应用</th>
+                                    <th>层级</th>
+                                    <th>状态</th>
+                                    <th>序列示例</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="item in pagedData" :key="item.id">
+                                    <td>
+                                        <span class="code-badge">
+                                            <i class="fas fa-hashtag" style="font-size: 10px;"></i>
+                                            {{ item.code }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="app-badge">
+                                            <span class="app-dot"></span>
+                                            {{ item.app }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span :class="['level-badge', item.level === 'global' ? 'level-global' : 'level-specific']">
+                                            {{ item.level === 'global' ? '全局' : '特定' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span :class="['status-badge', getStatusClass(item.status)]">
+                                            <i :class="getStatusIcon(item.status)"></i>
+                                            {{ getStatusText(item.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="sequence-sample" :title="generateSample(item)">{{ generateSample(item) }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button 
+                                                class="action-btn action-btn-edit" 
+                                                :disabled="item.status === 'pending'"
+                                                @click="handleEdit(item)"
+                                            >
+                                                <i class="fas fa-edit"></i> 编辑
+                                            </button>
+                                            <button 
+                                                class="action-btn action-btn-submit" 
+                                                :disabled="item.status !== 'draft'"
+                                                @click="submitForApproval(item)"
+                                            >
+                                                <i class="fas fa-paper-plane"></i> 提交审批
+                                            </button>
+                                            <button 
+                                                class="action-btn action-btn-disable" 
+                                                :disabled="item.status !== 'active'"
+                                                @click="disableConfig(item)"
+                                            >
+                                                <i class="fas fa-power-off"></i> 停用
+                                            </button>
+                                            <button 
+                                                class="action-btn action-btn-delete" 
+                                                :disabled="item.status === 'active' || item.status === 'pending'"
+                                                @click="showDeleteConfirm(item)"
+                                            >
+                                                <i class="fas fa-trash"></i> 删除
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div v-if="filteredData.length === 0" class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-title">暂无配置数据</div>
+                        <div class="empty-text">点击右上角按钮添加新的序列配置</div>
+                    </div>
+
+                    <div v-else class="pagination-wrapper">
+                        <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
+                        <div class="pagination-buttons">
+                            <button class="page-btn" :disabled="currentPage === 1" @click="prevPage">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button v-for="page in visiblePages" :key="page" :class="['page-btn', { active: currentPage === page }]" @click="goToPage(page)">
+                                {{ page }}
+                            </button>
+                            <button class="page-btn" :disabled="currentPage === totalPages" @click="nextPage">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <div :class="['modal-overlay', { active: showModal }]" @click.self="closeModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title">
+                        <i :class="editingItem ? 'fas fa-edit' : 'fas fa-plus-circle'"></i>
+                        {{ modalTitle }}
+                    </h3>
+                    <button class="modal-close" @click="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-section modal-section-total">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">基本信息</span>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">配置编码</label>
+                                <input type="text" class="form-input" v-model="formData.code" placeholder="例如：SEQ_ORDER" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">归属应用</label>
+                                <select class="form-select" v-model="formData.app">
+                                    <option value="" disabled>请选择归属应用</option>
+                                    <option v-for="app in appList" :key="app" :value="app">{{ app }}</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">层级</label>
+                                <select class="form-select" v-model="formData.level">
+                                    <option value="global">全局</option>
+                                    <option value="specific">特定</option>
+                                </select>
+                            </div>
+                            <div v-if="formData.level === 'specific'" class="form-group">
+                                <label class="form-label">层级值</label>
+                                <input type="text" class="form-input" v-model="formData.levelValue" placeholder="请输入层级值" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">连接符</label>
+                                <select class="form-select" v-model="formData.separator">
+                                    <option value="">无连接符</option>
+                                    <option value="-">- (短横线)</option>
+                                    <option value=".">. (点号)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="preview-box">
+                            <div class="preview-label">序列预览：</div>
+                            <div class="preview-content">{{ generatePreview() }}</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-section modal-section-detail">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">配置项</span>
+                            <button class="btn btn-primary btn-sm" @click="addLogicItem">
+                                <i class="fas fa-plus"></i> 添加配置项
+                            </button>
+                        </div>
+
+                        <div class="config-items-list">
+                            <div v-for="(item, index) in formData.items" :key="index" class="config-row-item">
+                                <div class="config-row-index">{{ index + 1 }}</div>
+                                <div class="config-row-fields">
+                                    <div class="config-row-field">
+                                        <label class="form-label">类型</label>
+                                        <select class="form-select" v-model="item.type" @change="onLogicTypeChange(index)">
+                                            <option value="constant">常量</option>
+                                            <option value="autoinc">自增</option>
+                                            <option value="variable">变量</option>
+                                            <option value="date">日期</option>
+                                            <option value="uuid">UUID</option>
+                                        </select>
+                                    </div>
+                                    <div class="config-row-field">
+                                        <label class="form-label">排序</label>
+                                        <input type="number" class="form-input" v-model.number="item.order" min="1" max="99" />
+                                    </div>
+                                    <div v-if="item.type === 'constant'" class="config-row-field">
+                                        <label class="form-label">常量值</label>
+                                        <input type="text" class="form-input" v-model="item.value" @input="updateItemLabel(index)" placeholder="请输入" />
+                                    </div>
+                                    <div v-else-if="item.type === 'autoinc'" class="config-row-field">
+                                        <label class="form-label">位数</label>
+                                        <input type="number" class="form-input" v-model.number="item.digits" @input="updateItemLabel(index)" min="1" max="20" placeholder="请输入" />
+                                    </div>
+                                    <div v-else-if="item.type === 'variable'" class="config-row-field">
+                                        <label class="form-label">变量名</label>
+                                        <input type="text" class="form-input" v-model="item.value" @input="updateItemLabel(index)" placeholder="请输入" />
+                                    </div>
+                                    <div v-else-if="item.type === 'date'" class="config-row-field">
+                                        <label class="form-label">日期格式</label>
+                                        <select class="form-select" v-model="item.format" @change="updateItemLabel(index)">
+                                            <option value="YYYY">年(YYYY)</option>
+                                            <option value="YY">年-后两位(YY)</option>
+                                            <option value="YYYYMM">年+月(YYYYMM)</option>
+                                            <option value="YYYYMMDD">年月日(YYYYMMDD)</option>
+                                            <option value="YYYYMMDDHH">年月日时(YYYYMMDDHH)</option>
+                                            <option value="YYYYMMDDHHmm">完整时间(YYYYMMDDHHmm)</option>
+                                        </select>
+                                    </div>
+                                    <div v-else-if="item.type === 'uuid'" class="config-row-field">
+                                        <label class="form-label">UUID</label>
+                                        <input type="text" class="form-input" value="自动生成" disabled />
+                                    </div>
+                                </div>
+                                <button class="config-row-btn remove" @click="removeLogicItem(index)" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+
+                            <div v-if="formData.items.length === 0" class="config-items-empty">
+                                <i class="fas fa-layer-group"></i>
+                                <p>暂无配置项，点击上方按钮添加</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @click="closeModal">取消</button>
+                    <button class="btn btn-warning" @click="saveAsDraft">暂存</button>
+                    <button class="btn btn-primary" @click="submitForm">提交</button>
+                </div>
+            </div>
+        </div>
+
+        <div :class="['modal-overlay', { active: showConfirmModal }]" @click.self="closeConfirmModal">
+            <div class="modal" style="max-width: 360px;">
+                <div class="modal-body" style="text-align: center; padding: 20px;">
+                    <div style="width: 48px; height: 48px; background: rgba(255, 77, 79, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; color: var(--danger); font-size: 20px;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">确认删除</h3>
+                    <p style="font-size: 13px; color: var(--text-secondary);">确定要删除配置「{{ deletingItem?.code || '' }}」吗？此操作不可撤销。</p>
+                </div>
+                <div style="display: flex; border-top: 1px solid var(--border-color);">
+                    <button style="flex: 1; padding: 12px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-secondary); border-right: 1px solid var(--border-color);" @click="closeConfirmModal">取消</button>
+                    <button style="flex: 1; padding: 12px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--danger);" @click="confirmDelete">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed, reactive } = Vue
+
+        createApp({
+            setup() {
+                const appList = [
+                    '基础底座', '基础数据管理', '通用', '采购订单',
+                    '成本核算', '应付核算', '子分类账', '总账'
+                ]
+
+                const filters = reactive({ code: '', app: '', status: '' })
+
+                const configData = ref([
+                    {
+                        id: 1, code: 'SEQ_ORDER', app: '采购订单', level: 'specific', levelValue: 'ORDER', separator: '',
+                        status: 'active',
+                        items: [
+                            { type: 'constant', value: 'ORD', label: 'ORD', order: 1 },
+                            { type: 'date', format: 'YYYYMMDD', label: 'YYYYMMDD', order: 2 },
+                            { type: 'autoinc', digits: 6, label: '6位序号', order: 3 }
+                        ]
+                    },
+                    {
+                        id: 2, code: 'SEQ_USER', app: '基础数据管理', level: 'global', separator: '-',
+                        status: 'active',
+                        items: [
+                            { type: 'constant', value: 'USER', label: 'USER', order: 1 },
+                            { type: 'date', format: 'YY', label: 'YY', order: 2 },
+                            { type: 'autoinc', digits: 8, label: '8位序号', order: 3 }
+                        ]
+                    },
+                    {
+                        id: 3, code: 'SEQ_PAYMENT', app: '应付核算', level: 'global', separator: '',
+                        status: 'pending',
+                        items: [{ type: 'uuid', value: '', label: 'UUID', order: 1 }]
+                    },
+                    {
+                        id: 4, code: 'SEQ_INVOICE', app: '成本核算', level: 'specific', levelValue: 'INVOICE', separator: '-',
+                        status: 'draft',
+                        items: [
+                            { type: 'constant', value: 'INV', label: 'INV', order: 1 },
+                            { type: 'date', format: 'YYYY', label: 'YYYY', order: 2 },
+                            { type: 'variable', value: 'dept', label: 'dept', order: 3 },
+                            { type: 'autoinc', digits: 4, label: '4位序号', order: 4 }
+                        ]
+                    },
+                    {
+                        id: 5, code: 'SEQ_NOTIFY', app: '通用', level: 'global', separator: '.',
+                        status: 'disabled',
+                        items: [
+                            { type: 'date', format: 'YYYYMMDDHH', label: 'YYYYMMDDHH', order: 1 },
+                            { type: 'autoinc', digits: 5, label: '5位序号', order: 2 }
+                        ]
+                    }
+                ])
+
+                const filteredData = computed(() => {
+                    return configData.value.filter(item => {
+                        const matchCode = !filters.code || item.code.toLowerCase().includes(filters.code.toLowerCase())
+                        const matchApp = !filters.app || item.app.toLowerCase().includes(filters.app.toLowerCase())
+                        const matchStatus = !filters.status || item.status === filters.status
+                        return matchCode && matchApp && matchStatus
+                    })
+                })
+
+                const currentPage = ref(1)
+                const pageSize = ref(10)
+
+                const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value))
+                const pagedData = computed(() => {
+                    const start = (currentPage.value - 1) * pageSize.value
+                    return filteredData.value.slice(start, start + pageSize.value)
+                })
+
+                const visiblePages = computed(() => {
+                    const total = totalPages.value
+                    const current = currentPage.value
+                    const pages = []
+                    if (total <= 5) {
+                        for (let i = 1; i <= total; i++) pages.push(i)
+                    } else if (current <= 3) {
+                        pages.push(1, 2, 3, 4, 5)
+                    } else if (current >= total - 2) {
+                        pages.push(total - 4, total - 3, total - 2, total - 1, total)
+                    } else {
+                        pages.push(current - 2, current - 1, current, current + 1, current + 2)
+                    }
+                    return pages
+                })
+
+                function prevPage() { if (currentPage.value > 1) currentPage.value-- }
+                function nextPage() { if (currentPage.value < totalPages.value) currentPage.value++ }
+                function goToPage(page) { currentPage.value = page }
+                function handleSearch() { currentPage.value = 1 }
+                function handleReset() { filters.code = ''; filters.app = ''; filters.status = ''; currentPage.value = 1 }
+

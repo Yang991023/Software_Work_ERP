@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一序列配置管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4A90D9;
+            --primary-light: #6BA3E0;
+            --success: #52C41A;
+            --warning: #FAAD14;
+            --danger: #FF4D4F;
+            --bg-page: #F5F7FA;
+            --bg-card: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border-color: #E5E7EB;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-page); color: var(--text-primary); line-height: 1.6; }
+        #app { min-height: 100vh; display: flex; flex-direction: column; }
+
+        .header {
+            background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 { font-size: 18px; font-weight: 600; }
+        .header .user { display: flex; align-items: center; gap: 12px; }
+        .header .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+
+        .main-container { flex: 1; display: flex; min-height: calc(100vh - 60px); }
+
+        .sidebar {
+            width: 220px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            padding: 16px 0;
+            flex-shrink: 0;
+        }
+        .sidebar-title {
+            padding: 0 20px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .sidebar-menu { list-style: none; }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .sidebar-item:hover { background: var(--bg-page); color: var(--text-primary); }
+        .sidebar-item.active {
+            background: rgba(74, 144, 217, 0.08);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+        .sidebar-item i { font-size: 14px; color: var(--text-muted); }
+        .sidebar-item.active i { color: var(--primary); }
+
+        .main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+        }
+        .page-title h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .page-title p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .filter-bar {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-bar .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .filter-bar label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            background: var(--bg-page);
+            transition: all 0.2s ease;
+            min-width: 160px;
+        }
+        .filter-bar input:focus, .filter-bar select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+        .filter-bar .filter-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-secondary {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .btn-secondary:hover {
+            background: var(--border-color);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #43A047;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .table-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-page);
+        }
+        .table-header .title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .table-header .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 14px 20px;
+            background: var(--bg-page);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        .data-table tbody tr:hover td {
+            background: rgba(74, 144, 217, 0.03);
+        }
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .code-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.2);
+            border-radius: var(--radius-sm);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--primary);
+        }
+        .code-badge i { font-size: 10px; }
+
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(82, 196, 26, 0.08);
+            border: 1px solid rgba(82, 196, 26, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--success);
+        }
+        .app-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .level-global {
+            background: rgba(74, 144, 217, 0.08);
+            border: 1px solid rgba(74, 144, 217, 0.2);
+            color: var(--primary);
+        }
+        .level-specific {
+            background: rgba(250, 173, 20, 0.08);
+            border: 1px solid rgba(250, 173, 20, 0.2);
+            color: var(--warning);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-draft {
+            background: #F3F4F6;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+        .status-pending {
+            background: #FEF3C7;
+            border: 1px solid rgba(250, 173, 20, 0.3);
+            color: #D97706;
+        }
+        .status-active {
+            background: #D1FAE5;
+            border: 1px solid rgba(82, 196, 26, 0.3);
+            color: #059669;
+        }
+        .status-disabled {
+            background: #FEE2E2;
+            border: 1px solid rgba(255, 77, 79, 0.3);
+            color: #DC2626;
+        }
+        .status-badge i { font-size: 10px; }
+
+        .sequence-sample {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-page);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .action-edit {
+            background: #EFF6FF;
+            color: var(--primary);
+        }
+        .action-edit:hover:not(:disabled) {
+            background: #DBEAFE;
+        }
+        .action-submit {
+            background: #ECFDF5;
+            color: var(--success);
+        }
+        .action-submit:hover:not(:disabled) {
+            background: #D1FAE5;
+        }
+        .action-disable {
+            background: #FEF2F2;
+            color: var(--danger);
+        }
+        .action-disable:hover:not(:disabled) {
+            background: #FEE2E2;
+        }
+        .action-delete {
+            background: #FEF2F2;
+            color: var(--danger);
+        }
+        .action-delete:hover:not(:disabled) {
+            background: #FEE2E2;
+        }
+
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-page);
+        }
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .pagination-buttons {
+            display: flex;
+            gap: 4px;
+        }
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.2s ease;
+        }
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-header h3 i { color: var(--primary); }
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .modal-close:hover {
+            background: var(--bg-page);
+            color: var(--text-primary);
+        }
+        .modal-body {
+            padding: 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        .modal-body .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .modal-body .form-group-full {
+            grid-column: 1 / -1;
+        }
+        .modal-body label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .modal-body input, .modal-body select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--bg-page);
+            transition: all 0.2s ease;
+        }
+        .modal-body input:focus, .modal-body select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+        .modal-body input::placeholder {
+            color: var(--text-muted);
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-page);
+        }
+
+        .config-items-section {
+            margin-top: 20px;
+        }
+        .config-items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .config-items-header h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .config-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+        .config-item:hover {
+            border-color: var(--primary);
+        }
+        .config-item-index {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .config-item-fields {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+        .config-item-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .config-item-field label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .config-item-field input, .config-item-field select {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            background: var(--bg-card);
+        }
+        .config-item-field select {
+            min-width: 100px;
+        }
+        .config-item-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .config-item-action {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        .config-item-action:hover {
+            background: var(--bg-card);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        .config-item-action.remove:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .confirm-modal {
+            max-width: 380px;
+            text-align: center;
+        }
+        .confirm-modal .warning-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 77, 79, 0.08);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto 16px;
+            color: var(--danger);
+            font-size: 24px;
+        }
+        .confirm-modal h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .confirm-modal p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        .confirm-modal .btn-row {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+        .confirm-modal .btn-row button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .confirm-modal .btn-cancel {
+            background: var(--bg-page);
+            color: var(--text-secondary);
+            border-right: 1px solid var(--border-color);
+        }
+        .confirm-modal .btn-cancel:hover {
+            background: var(--border-color);
+        }
+        .confirm-modal .btn-confirm {
+            background: #FEF2F2;
+            color: var(--danger);
+        }
+        .confirm-modal .btn-confirm:hover {
+            background: #FEE2E2;
+        }
+
+        .preview-section {
+            margin-top: 20px;
+            padding: 14px;
+            background: var(--bg-page);
+            border: 1px dashed var(--primary);
+            border-radius: var(--radius-md);
+        }
+        .preview-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .preview-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+            .sidebar-item {
+                border-left: none;
+                border-bottom: 1px solid transparent;
+            }
+            .sidebar-item.active {
+                border-left: none;
+                border-bottom: 2px solid var(--primary);
+                background: transparent;
+            }
+            .main {
+                padding: 16px;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-bar .filter-actions {
+                margin-left: 0;
+            }
+            .filter-bar .filter-actions .btn {
+                flex: 1;
+            }
+            .modal-body .form-row {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="logo-section">
+                <h1>统一序列配置管理</h1>
+            </div>
+            <div class="user">
+                <span>管理员</span>
+                <div class="user-avatar">管</div>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="sidebar-title">系统管理</div>
+                <ul class="sidebar-menu">
+                    <li class="sidebar-item active">
+                        <i class="fas fa-sitemap"></i>
+                        序列配置管理
+                    </li>
+                    <li class="sidebar-item">
+                        <i class="fas fa-exchange-alt"></i>
+                        事务配置管理
+                    </li>
+                </ul>
+            </aside>
+
+            <main class="main">
+                <div class="page-title">
+                    <h2>序列配置管理</h2>
+                    <p>管理和配置各类业务序列的生成规则</p>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="form-group">
+                        <label>配置编码</label>
+                        <input v-model="filters.code" placeholder="请输入配置编码" />
+                    </div>
+                    <div class="form-group">
+                        <label>归属应用</label>
+                        <select v-model="filters.app">
+                            <option value="">全部应用</option>
+                            <option v-for="app in appList" :key="app" :value="app">{{ app }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select v-model="filters.status">
+                            <option value="">全部状态</option>
+                            <option value="draft">草稿</option>
+                            <option value="pending">审批中</option>
+                            <option value="active">已启用</option>
+                            <option value="disabled">停用</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" @click="handleSearch">
+                            <i class="fas fa-search"></i> 查询
+                        </button>
+                        <button class="btn btn-secondary" @click="handleReset">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <span class="title">配置列表</span>
+                        <div class="actions">
+                            <button class="btn btn-success" @click="openAddModal">
+                                <i class="fas fa-plus"></i> 新增配置
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>编码</th>
+                                    <th>归属应用</th>
+                                    <th>层级</th>
+                                    <th>状态</th>
+                                    <th>序列示例</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="item in filteredData" :key="item.id">
+                                    <td>
+                                        <span class="code-badge">
+                                            <i class="fas fa-hashtag"></i>
+                                            {{ item.code }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="app-badge">
+                                            <span class="app-dot"></span>
+                                            {{ item.app }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span :class="['level-badge', item.level === 'global' ? 'level-global' : 'level-specific']">
+                                            {{ item.level === 'global' ? '全局' : '特定' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span :class="['status-badge', 'status-' + item.status]">
+                                            <i :class="getStatusIcon(item.status)"></i>
+                                            {{ getStatusText(item.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="sequence-sample" :title="generateSample(item)">
+                                            {{ generateSample(item) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn action-edit" :disabled="item.status === 'pending' || item.status === 'active'" @click="handleEdit(item)">
+                                                <i class="fas fa-edit"></i> 编辑
+                                            </button>
+                                            <button class="action-btn action-submit" :disabled="item.status !== 'draft' && item.status !== 'disabled'" @click="submitForApproval(item)">
+                                                <i class="fas fa-paper-plane"></i> 提交审批
+                                            </button>
+                                            <button class="action-btn action-disable" :disabled="item.status !== 'active'" @click="disableConfig(item)">
+                                                <i class="fas fa-power-off"></i> 停用
+                                            </button>
+                                            <button class="action-btn action-delete" :disabled="item.status === 'active' || item.status === 'pending'" @click="showDeleteConfirm(item)">
+                                                <i class="fas fa-trash"></i> 删除
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div v-if="filteredData.length === 0" style="padding: 40px; text-align: center;">
+                        <div style="width: 64px; height: 64px; background: var(--bg-page); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--text-muted); font-size: 24px;">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <h3 style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">暂无配置数据</h3>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">点击右上角按钮添加新的序列配置</p>
+                    </div>
+
+                    <div v-else class="pagination-wrapper">
+                        <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
+                        <div class="pagination-buttons">
+                            <button class="page-btn" :disabled="currentPage === 1" @click="prevPage">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn" :disabled="currentPage === totalPages" @click="nextPage">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div :class="['modal-overlay', { active: showModal }]" @click.self="closeModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>
+                        <i :class="editingItem ? 'fas fa-edit' : 'fas fa-plus-circle'"></i>
+                        {{ editingItem ? '编辑序列配置' : '新增序列配置' }}
+                    </h3>
+                    <button class="modal-close" @click="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div>
+                            <label>配置编码</label>
+                            <input v-model="formData.code" placeholder="例如：SEQ_ORDER" />
+                        </div>
+                        <div>
+                            <label>归属应用</label>
+                            <select v-model="formData.app">
+                                <option value="" disabled>请选择归属应用</option>
+                                <option v-for="app in appList" :key="app" :value="app">{{ app }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>层级</label>
+                            <select v-model="formData.level">
+                                <option value="global">全局</option>
+                                <option value="specific">特定</option>
+                            </select>
+                        </div>
+                        <div v-if="formData.level === 'specific'">
+                            <label>层级值</label>
+                            <input v-model="formData.levelValue" placeholder="请输入层级值" />
+                        </div>
+                        <div>
+                            <label>连接符</label>
+                            <select v-model="formData.separator">
+                                <option value="">无连接符</option>
+                                <option value="-">- (短横线)</option>
+                                <option value=".">. (点号)</option>
+                                <option value="_">_ (下划线)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="config-items-section">
+                        <div class="config-items-header">
+                            <h4>配置项</h4>
+                            <button class="btn btn-primary btn-sm" @click="addItem" style="padding: 6px 12px; font-size: 12px;">
+                                <i class="fas fa-plus"></i> 添加
+                            </button>
+                        </div>
+                        <div class="config-items-list">
+                            <div v-for="(item, index) in formData.items" :key="index" class="config-item">
+                                <div class="config-item-index">{{ index + 1 }}</div>
+                                <div class="config-item-fields">
+                                    <div class="config-item-field">
+                                        <label>排序</label>
+                                        <input v-model.number="item.order" type="number" placeholder="排序" min="1" max="99" style="width: 60px;" />
+                                    </div>
+                                    <div class="config-item-field">
+                                        <label>类型</label>
+                                        <select v-model="item.type" @change="onTypeChange(index)">
+                                            <option value="constant">常量</option>
+                                            <option value="autoinc">自增</option>
+                                            <option value="variable">变量</option>
+                                            <option value="date">日期</option>
+                                            <option value="uuid">UUID</option>
+                                        </select>
+                                    </div>
+                                    <div v-if="item.type === 'constant'" class="config-item-field">
+                                        <label>值</label>
+                                        <input v-model="item.value" placeholder="常量值" />
+                                    </div>
+                                    <div v-if="item.type === 'autoinc'" class="config-item-field">
+                                        <label>位数</label>
+                                        <input v-model.number="item.digits" type="number" placeholder="位数" min="1" max="20" />
+                                    </div>
+                                    <div v-if="item.type === 'variable'" class="config-item-field">
+                                        <label>变量名</label>
+                                        <input v-model="item.value" placeholder="变量名" />
+                                    </div>
+                                    <div v-if="item.type === 'date'" class="config-item-field">
+                                        <label>格式</label>
+                                        <select v-model="item.format">
+                                            <option value="YYYY">YYYY</option>
+                                            <option value="YYYYMM">YYYYMM</option>
+                                            <option value="YYYYMMDD">YYYYMMDD</option>
+                                            <option value="YYYYMMDDHH">YYYYMMDDHH</option>
+                                            <option value="YYYYMMDDHHmm">YYYYMMDDHHmm</option>
+                                        </select>
+                                    </div>
+                                    <div v-if="item.type === 'uuid'" class="config-item-field">
+                                        <label>UUID</label>
+                                        <input type="text" value="自动生成" disabled style="color: var(--text-muted);" />
+                                    </div>
+                                </div>
+                                <div class="config-item-actions">
+                                    <button class="config-item-action remove" @click="removeItem(index)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div v-if="formData.items.length === 0" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                                <i class="fas fa-layer-group" style="font-size: 32px; margin-bottom: 10px; opacity: 0.5;"></i>
+                                <p style="font-size: 13px;">暂无配置项，点击上方按钮添加</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-section">
+                        <div class="preview-label">序列预览</div>
+                        <div class="preview-content">{{ generatePreview() }}</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @click="closeModal">取消</button>
+                    <button class="btn btn-warning" @click="saveAsDraft">暂存</button>
+                    <button class="btn btn-primary" @click="submitForm">提交审批</button>
+                </div>
+            </div>
+        </div>
+
+        <div :class="['modal-overlay', { active: showConfirmModal }]" @click.self="closeConfirmModal">
+            <div class="modal confirm-modal">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>确认删除</h3>
+                <p>确定要删除配置「{{ deletingItem?.code || '' }}」吗？此操作不可撤销。</p>
+                <div class="btn-row">
+                    <button class="btn-cancel" @click="closeConfirmModal">取消</button>
+                    <button class="btn-confirm" @click="confirmDelete">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    appList: ['基础底座', '基础数据管理', '通用', '采购订单', '成本核算', '应付核算', '子分类账', '总账'],
+                    filters: { code: '', app: '', status: '' },
+                    configData: [
+                        {
+                            id: 1, code: 'SEQ_ORDER', app: '采购订单', level: 'specific', levelValue: 'ORDER', status: 'active',
+                            items: [
+                                { type: 'constant', value: 'ORD', order: 1 },
+                                { type: 'date', format: 'YYYYMMDD', order: 2 },
+                                { type: 'autoinc', digits: 6, order: 3 }
+                            ]
+                        },
+                        {
+                            id: 2, code: 'SEQ_USER', app: '基础数据管理', level: 'global', status: 'active',
+                            items: [
+                                { type: 'constant', value: 'USER', order: 1 },
+                                { type: 'date', format: 'YY', order: 2 },
+                                { type: 'autoinc', digits: 8, order: 3 }
+                            ]
+                        },
+                        {
+                            id: 3, code: 'SEQ_PAYMENT', app: '应付核算', level: 'global', status: 'pending',
+                            items: [{ type: 'uuid', order: 1 }]
+                        },
+                        {
+                            id: 4, code: 'SEQ_INVOICE', app: '成本核算', level: 'specific', levelValue: 'INVOICE', status: 'draft',
+                            items: [
+                                { type: 'constant', value: 'INV', order: 1 },
+                                { type: 'date', format: 'YYYY', order: 2 },
+                                { type: 'variable', value: 'dept', order: 3 },
+                                { type: 'autoinc', digits: 4, order: 4 }
+                            ]
+                        },
+                        {
+                            id: 5, code: 'SEQ_NOTIFY', app: '通用', level: 'global', status: 'disabled',
+                            items: [
+                                { type: 'date', format: 'YYYYMMDDHH', order: 1 },
+                                { type: 'autoinc', digits: 5, order: 2 }
+                            ]
+                        }
+                    ],
+                    showModal: false,
+                    showConfirmModal: false,
+                    editingItem: null,
+                    deletingItem: null,
+                    currentPage: 1,
+                    totalPages: 1,
+                    formData: { code: '', app: '', level: 'global', levelValue: '', separator: '', items: [] }
+                }
+            },
+            computed: {
+                filteredData() {
+                    return this.configData.filter(item => {
+                        const matchCode = !this.filters.code || item.code.toLowerCase().includes(this.filters.code.toLowerCase())
+                        const matchApp = !this.filters.app || item.app === this.filters.app
+                        const matchStatus = !this.filters.status || item.status === this.filters.status
+                        return matchCode && matchApp && matchStatus
+                    })
+                }
+            },
+            methods: {
+                getStatusText(status) {
+                    const map = { draft: '草稿', pending: '审批中', active: '已启用', disabled: '停用' }
+                    return map[status] || status
+                },
+                getStatusIcon(status) {
+                    const map = {
+                        draft: 'fas fa-file',
+                        pending: 'fas fa-clock',
+                        active: 'fas fa-check-circle',
+                        disabled: 'fas fa-power-off'
+                    }
+                    return map[status] || 'fas fa-circle'
+                },
+                generateSample(item) {
+                    if (!item.items || item.items.length === 0) return '---'
+                    const sorted = [...item.items].sort((a, b) => (a.order || 0) - (b.order || 0))
+                    const parts = sorted.map(i => {
+                        if (i.type === 'constant') return i.value || 'CONST'
+                        if (i.type === 'autoinc') return '0'.repeat(i.digits || 4)
+                        if (i.type === 'variable') return `{${i.value || 'var'}}`
+                        if (i.type === 'date') return i.format || 'YYYYMMDD'
+                        if (i.type === 'uuid') return 'xxxxxxxx-xxxx'
+                        return '?'
+                    })
+                    return parts.join(item.separator || '')
+                },
+                generatePreview() {
+                    if (!this.formData.items || this.formData.items.length === 0) return '---'
+                    const sorted = [...this.formData.items].sort((a, b) => (a.order || 0) - (b.order || 0))
+                    const parts = sorted.map(i => {
+                        if (i.type === 'constant') return i.value || 'CONST'
+                        if (i.type === 'autoinc') return '0'.repeat(i.digits || 4)
+                        if (i.type === 'variable') return `{${i.value || 'var'}}`
+                        if (i.type === 'date') return i.format || 'YYYYMMDD'
+                        if (i.type === 'uuid') return 'xxxxxxxx-xxxx'
+                        return '?'
+                    })
+                    return parts.join(this.formData.separator || '')
+                },
+                handleSearch() {},
+                handleReset() {
+                    this.filters = { code: '', app: '', status: '' }
+                },
+                prevPage() {},
+                nextPage() {},
+                openAddModal() {
+                    this.editingItem = null
+                    this.formData = { code: '', app: '', level: 'global', levelValue: '', separator: '', items: [] }
+                    this.showModal = true
+                },
+                handleEdit(item) {
+                    this.editingItem = item
+                    this.formData = {
+                        code: item.code,
+                        app: item.app,
+                        level: item.level,
+                        levelValue: item.levelValue || '',
+                        separator: item.separator || '',
+                        items: JSON.parse(JSON.stringify(item.items))
+                    }
+                    this.showModal = true
+                },
+                closeModal() {
+                    this.showModal = false
+                    this.editingItem = null
+                },
+                addItem() {
+                    this.formData.items.push({ type: 'constant', value: '', order: this.formData.items.length + 1 })
+                },
+                removeItem(index) {
+                    this.formData.items.splice(index, 1)
+                },
+                onTypeChange(index) {
+                    const item = this.formData.items[index]
+                    if (item.type === 'autoinc') item.digits = item.digits || 4
+                    if (item.type === 'date') item.format = item.format || 'YYYYMMDD'
+                },
+                saveAsDraft() {
+                    const data = {
+                        ...this.formData,
+                        status: 'draft',
+                        id: this.editingItem?.id || Date.now()
+                    }
+                    this._save(data)
+                },
+                submitForm() {
+                    const data = {
+                        ...this.formData,
+                        status: this.editingItem?.status === 'active' ? 'active' : 'pending',
+                        id: this.editingItem?.id || Date.now()
+                    }
+                    this._save(data)
+                },
+                _save(data) {
+                    if (this.editingItem) {
+                        const idx = this.configData.findIndex(i => i.id === this.editingItem.id)
+                        if (idx >= 0) this.configData[idx] = data
+                    } else {
+                        this.configData.push(data)
+                    }
+                    this.closeModal()
+                },
+                submitForApproval(item) {
+                    const idx = this.configData.findIndex(i => i.id === item.id)
+                    if (idx >= 0) this.configData[idx].status = 'pending'
+                },
+                disableConfig(item) {
+                    const idx = this.configData.findIndex(i => i.id === item.id)
+                    if (idx >= 0) this.configData[idx].status = 'disabled'
+                },
+                showDeleteConfirm(item) {
+                    this.deletingItem = item
+                    this.showConfirmModal = true
+                },
+                closeConfirmModal() {
+                    this.showConfirmModal = false
+                },
+                confirmDelete() {
+                    this.configData = this.configData.filter(i => i.id !== this.deletingItem.id)
+                    this.closeConfirmModal()
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>

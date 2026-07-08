@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>统一序列配置管理系统需求规格说明书</title>
+    <style>
+        body { font-family: "微软雅黑", "宋体", sans-serif; font-size: 14px; line-height: 1.8; color: #333; }
+        h1 { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #4A90D9; padding-bottom: 10px; }
+        h2 { font-size: 16px; font-weight: bold; color: #4A90D9; margin-top: 25px; margin-bottom: 12px; }
+        h3 { font-size: 14px; font-weight: bold; margin-top: 18px; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        table, th, td { border: 1px solid #ccc; }
+        th, td { padding: 8px 12px; text-align: left; }
+        th { background-color: #f5f8fc; font-weight: bold; }
+        ul { margin: 10px 0; padding-left: 20px; }
+        li { margin: 6px 0; }
+        .code { font-family: "Courier New", monospace; background-color: #f5f5f5; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .section { margin: 20px 0; }
+        .page-break { page-break-after: always; }
+    </style>
+</head>
+<body>
+
+<h1>统一序列配置管理系统需求规格说明书</h1>
+
+<h2>1. 项目概述</h2>
+
+<h3>1.1 项目背景</h3>
+<p>统一序列配置管理系统是新一代财务ERP核心系统的重要组成部分，用于管理和配置各类业务序列的生成规则，为企业提供统一、灵活的序列生成能力。</p>
+
+<h3>1.2 系统目标</h3>
+<ul>
+    <li>提供统一的序列配置管理界面</li>
+    <li>支持灵活的序列生成规则配置</li>
+    <li>实现序列配置的增删改查功能</li>
+    <li>支持配置项的灵活组合与排序</li>
+</ul>
+
+<h2>2. 功能需求</h2>
+
+<h3>2.1 系统架构</h3>
+
+<h4>2.1.1 一级菜单</h4>
+<table>
+    <tr><th>序号</th><th>菜单名称</th><th>说明</th></tr>
+    <tr><td>1</td><td>工作台</td><td>系统工作台入口</td></tr>
+    <tr><td>2</td><td>开发中心</td><td>开发相关功能</td></tr>
+    <tr><td>3</td><td>系统管理</td><td>当前模块（默认选中）</td></tr>
+</table>
+
+<h4>2.1.2 二级菜单</h4>
+<table>
+    <tr><th>模块</th><th>子菜单</th><th>说明</th></tr>
+    <tr><td>权限管理</td><td>用户管理</td><td>用户信息管理</td></tr>
+    <tr><td>权限管理</td><td>角色管理</td><td>角色权限配置</td></tr>
+    <tr><td>权限管理</td><td>菜单管理</td><td>系统菜单配置</td></tr>
+    <tr><td>权限管理</td><td>API管理</td><td>API接口管理</td></tr>
+    <tr><td>权限管理</td><td>数据资源管理</td><td>数据资源配置</td></tr>
+    <tr><td>权限管理</td><td>资源关联管理</td><td>资源关系管理</td></tr>
+    <tr><td>系统设置</td><td>系统配置管理</td><td>系统参数配置</td></tr>
+    <tr><td>系统设置</td><td>字典管理</td><td>数据字典管理</td></tr>
+    <tr><td>系统设置</td><td>响应码管理</td><td>响应码配置</td></tr>
+    <tr><td>系统设置</td><td>统一序列配置</td><td>当前功能模块</td></tr>
+</table>
+
+<h3>2.2 主界面功能</h3>
+
+<h4>2.2.1 顶部导航栏</h4>
+<ul>
+    <li><strong>Logo区域</strong>：显示系统名称「新一代财务ERP核心系统」</li>
+    <li><strong>一级菜单</strong>：工作台、开发中心、系统管理</li>
+    <li><strong>用户信息</strong>：显示当前登录用户信息</li>
+</ul>
+
+<h4>2.2.2 左侧菜单</h4>
+<ul>
+    <li>权限管理模块下的6个子菜单</li>
+    <li>系统设置模块下的4个子菜单</li>
+    <li>当前选中菜单高亮显示</li>
+</ul>
+
+<h4>2.2.3 筛选栏</h4>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>配置编码</td><td>文本输入</td><td>模糊匹配查询</td></tr>
+    <tr><td>归属应用</td><td>下拉框</td><td>包含8个选项</td></tr>
+    <tr><td>层级</td><td>下拉框</td><td>全部/全局/特定</td></tr>
+</table>
+
+<h4>2.2.4 管理列表</h4>
+<table>
+    <tr><th>列名</th><th>说明</th></tr>
+    <tr><td>编码</td><td>配置编码标识</td></tr>
+    <tr><td>归属应用</td><td>所属应用名称</td></tr>
+    <tr><td>层级</td><td>全局/特定</td></tr>
+    <tr><td>序列示例</td><td>序列格式预览</td></tr>
+    <tr><td>操作</td><td>编辑、删除按钮</td></tr>
+</table>
+
+<h3>2.3 新增/编辑弹窗</h3>
+
+<h4>2.3.1 基本信息区域</h4>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>配置编码</td><td>文本输入</td><td>必填，唯一标识</td></tr>
+    <tr><td>归属应用</td><td>下拉框</td><td>必填，8个选项</td></tr>
+    <tr><td>层级</td><td>下拉框</td><td>全局/特定</td></tr>
+    <tr><td>层级值</td><td>文本输入</td><td>层级为"特定"时显示，必填</td></tr>
+    <tr><td>连接符</td><td>下拉框</td><td>无/-/.</td></tr>
+    <tr><td>是否启用</td><td>开关</td><td>默认启用</td></tr>
+</table>
+
+<h4>2.3.2 配置项区域</h4>
+<p>每个配置项包含：</p>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>类型</td><td>下拉框</td><td>常量/自增/变量/日期/UUID</td></tr>
+    <tr><td>排序</td><td>数字输入</td><td>1-99</td></tr>
+    <tr><td>参数值</td><td>动态显示</td><td>根据类型变化</td></tr>
+</table>
+
+<h4>2.3.3 配置类型详细说明</h4>
+<table>
+    <tr><th>类型</th><th>参数说明</th></tr>
+    <tr><td>常量</td><td>可自定义文本值</td></tr>
+    <tr><td>自增</td><td>设置序号位数（1-20位）</td></tr>
+    <tr><td>变量</td><td>参数传递名称</td></tr>
+    <tr><td>日期</td><td>格式选择（YYYY/YY/YYYYMM/YYYYMMDD/YYYYMMDDHH/YYYYMMDDHHmm）</td></tr>
+    <tr><td>UUID</td><td>自动生成，无需参数</td></tr>
+</table>
+
+<h4>2.3.4 预览区域</h4>
+<ul>
+    <li>实时预览序列格式</li>
+    <li>根据配置项和连接符动态生成预览内容</li>
+</ul>
+
+<h2>3. 业务规则</h2>
+
+<h3>3.1 序列生成规则</h3>
+<p>序列由多个配置项按排序顺序组合而成，配置项之间使用统一的连接符分隔。</p>
+<p><strong>示例：</strong></p>
+<div class="code">
+配置项1: 常量 "ORD"<br>
+配置项2: 日期 "YYYYMMDD"<br>  
+配置项3: 自增 6位<br>
+连接符: "-"<br>
+<br>
+生成结果: ORD-20240115-000001
+</div>
+
+<h3>3.2 层级规则</h3>
+<table>
+    <tr><th>层级</th><th>说明</th></tr>
+    <tr><td>全局</td><td>全局通用配置，无需指定层级值</td></tr>
+    <tr><td>特定</td><td>特定场景配置，必须指定层级值</td></tr>
+</table>
+
+<h3>3.3 配置项类型规则</h3>
+<table>
+    <tr><th>类型</th><th>生成规则</th><th>示例</th></tr>
+    <tr><td>常量</td><td>直接输出常量值</td><td>ORD</td></tr>
+    <tr><td>自增</td><td>生成指定位数的数字，前置补零</td><td>000001</td></tr>
+    <tr><td>变量</td><td>输出变量占位符</td><td>{dept}</td></tr>
+    <tr><td>日期</td><td>根据格式输出日期</td><td>20240115</td></tr>
+    <tr><td>UUID</td><td>生成标准UUID</td><td>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</td></tr>
+</table>
+
+<h2>4. 界面设计规范</h2>
+
+<h3>4.1 风格要求</h3>
+<ul>
+    <li>清新风格设计</li>
+    <li>主色调：蓝色(#4A90D9)</li>
+    <li>辅助色：绿色(#52C41A)、橙色(#FAAD14)、红色(#FF4D4F)</li>
+    <li>背景色：浅灰(#F0F2F5)</li>
+    <li>卡片色：白色(#FFFFFF)</li>
+</ul>
+
+<h3>4.2 交互要求</h3>
+<ul>
+    <li>弹窗内容不超出边界</li>
+    <li>配置项一行展示，支持换行</li>
+    <li>平滑的动画过渡效果</li>
+    <li>响应式布局适配</li>
+</ul>
+
+<h2>5. 数据结构</h2>
+
+<h3>5.1 配置数据结构</h3>
+<div class="code">
+{
+  "id": 1,
+  "code": "SEQ_ORDER",
+  "app": "采购订单",
+  "level": "specific",
+  "levelValue": "ORDER",
+  "separator": "-",
+  "enabled": true,
+  "items": [
+    { "type": "constant", "value": "ORD", "label": "ORD", "order": 1 },
+    { "type": "date", "format": "YYYYMMDD", "label": "YYYYMMDD", "order": 2 },
+    { "type": "autoinc", "digits": 6, "label": "6位序号", "order": 3 }
+  ]
+}
+</div>
+
+<h3>5.2 字段说明</h3>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>id</td><td>Number</td><td>唯一标识</td></tr>
+    <tr><td>code</td><td>String</td><td>配置编码</td></tr>
+    <tr><td>app</td><td>String</td><td>归属应用</td></tr>
+    <tr><td>level</td><td>String</td><td>层级（global/specific）</td></tr>
+    <tr><td>levelValue</td><td>String</td><td>层级值（特定层级时必填）</td></tr>
+    <tr><td>separator</td><td>String</td><td>连接符</td></tr>
+    <tr><td>enabled</td><td>Boolean</td><td>是否启用</td></tr>
+    <tr><td>items</td><td>Array</td><td>配置项数组</td></tr>
+</table>
+
+<h3>5.3 配置项结构</h3>
+<table>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>type</td><td>String</td><td>类型（constant/autoinc/variable/date/uuid）</td></tr>
+    <tr><td>value</td><td>String</td><td>常量值/变量名</td></tr>
+    <tr><td>format</td><td>String</td><td>日期格式</td></tr>
+    <tr><td>digits</td><td>Number</td><td>自增位数</td></tr>
+    <tr><td>label</td><td>String</td><td>显示标签</td></tr>
+    <tr><td>order</td><td>Number</td><td>排序号</td></tr>
+</table>
+
+<h2>6. 归属应用选项</h2>
+<table>
+    <tr><th>序号</th><th>应用名称</th><th>说明</th></tr>
+    <tr><td>1</td><td>基础底座</td><td>系统基础模块</td></tr>
+    <tr><td>2</td><td>基础数据管理</td><td>基础数据维护</td></tr>
+    <tr><td>3</td><td>通用</td><td>通用功能</td></tr>
+    <tr><td>4</td><td>采购订单</td><td>采购业务</td></tr>
+    <tr><td>5</td><td>成本核算</td><td>成本计算</td></tr>
+    <tr><td>6</td><td>应付核算</td><td>应付业务</td></tr>
+    <tr><td>7</td><td>子分类账</td><td>子分类账管理</td></tr>
+    <tr><td>8</td><td>总账</td><td>总账管理</td></tr>
+</table>
+
+</body>
+</html>
